@@ -3858,6 +3858,144 @@ body.plan3d-fs #plan-tooltip {
   .app-ver { margin-left: 6px; font-size: 10px; padding: 1px 5px 2px; }
 }
 
+/* ============================================================
+   名称可命中 + 详情页「查看房屋现状」（2026-12-04 第十四轮）
+   ============================================================ */
+
+/* 标点名称不再只是装饰：鼠标移到名称上同样出信息卡；手机点名称同样弹浮窗。
+   名称是 .hotspot 的子节点，pointer-events 一开就继承父级的 hover/click 语义。 */
+.plan-hotspots .hotspot-label {
+  pointer-events: auto;
+  cursor: pointer;
+  transition: border-color .12s ease, box-shadow .12s ease;
+}
+.plan-hotspots .hotspot-label:hover {
+  border-color: rgba(162, 78, 42, .55);
+  box-shadow: 0 2px 8px rgba(60, 45, 30, .28);
+  z-index: 20;
+}
+/* 名称整体隐藏时（手机未放大到阈值）不接收事件 */
+.plan-canvas:not(.show-labels) .hotspot-label { pointer-events: none; }
+
+/* ---------- 房屋现状照片面板：复用平面图面板外壳（.pd-*），仅补图片相关 ---------- */
+.sv-viewwrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.sv-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: 3px;
+  box-shadow: 0 6px 22px rgba(30, 20, 10, .22);
+}
+.sv-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border, #e6ddd0);
+  background: var(--bg-card, #fffdf8);
+  flex-shrink: 0;
+  -webkit-overflow-scrolling: touch;
+}
+.sv-thumb {
+  position: relative;
+  flex: 0 0 auto;
+  width: 74px;
+  height: 56px;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  background: var(--bg-hover, #f2ece2);
+  cursor: pointer;
+  padding: 0;
+}
+.sv-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sv-thumb.active { border-color: var(--primary, #a24e2a); }
+.sv-thumb-x {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 16px;
+  height: 16px;
+  line-height: 15px;
+  text-align: center;
+  border-radius: 50%;
+  background: rgba(24, 16, 8, .62);
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+}
+.sv-thumb-x:hover { background: #a8453a; }
+.sv-thumb-idx {
+  position: absolute;
+  left: 2px;
+  bottom: 1px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(24, 16, 8, .55);
+  color: #fff;
+  font-size: 10px;
+  line-height: 14px;
+}
+
+/* 现状照片：大图左右切换 */
+.sv-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 34px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid rgba(24, 18, 10, .12);
+  border-radius: 6px;
+  background: rgba(255, 253, 248, .88);
+  color: #3a2c1e;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(30, 20, 10, .16);
+}
+.sv-nav:hover { background: #fffdf8; color: var(--primary, #a24e2a); }
+.sv-nav.prev { left: 10px; }
+.sv-nav.next { right: 10px; }
+@media (max-width: 760px) {
+  .sv-nav { width: 30px; height: 42px; font-size: 19px; }
+  .sv-nav.prev { left: 6px; }
+  .sv-nav.next { right: 6px; }
+}
+
+/* 详情页底栏「查看房屋现状」：次级强调，与主操作并列但不抢眼 */
+.sp-foot .sp-btn-sub {
+  background: var(--bg-card, #fffdf8);
+  border-color: rgba(162, 78, 42, .42);
+  color: var(--primary, #a24e2a);
+  font-weight: 500;
+}
+.sp-foot .sp-btn-sub:hover { background: #fdf1e6; border-color: var(--primary, #a24e2a); color: var(--primary, #a24e2a); }
+.sp-foot .sp-btn-sub.is-empty { background: var(--bg-hover, #f2ece2); border-color: var(--border, #e6ddd0); color: var(--text-tertiary); }
+.sp-foot .sp-btn-sub.is-empty:hover { color: var(--text-secondary); border-color: var(--text-tertiary); }
+.sp-foot .sp-btn-sub .sp-btn-num { background: rgba(162, 78, 42, .14); color: var(--primary, #a24e2a); }
+.sp-foot .sp-btn-sub.is-empty .sp-btn-num { display: none; }
+
+/* 窄屏底栏改为两行两列，四个按钮都不挤 */
+@media (max-width: 760px) {
+  .sp-foot { flex-wrap: wrap; row-gap: 8px; }
+  .sp-foot .btn,
+  .sp-foot .sp-btn-main,
+  .sp-foot .sp-btn-sub { flex: 1 1 calc(50% - 5px); }
+  .sp-foot .btn.readonly-hide { flex: 0 0 auto; padding: 0 16px; }
+}
+
 </style>
 <script>window.PUBLISHED_DATA = {"houses":[{"house_id":"H001","door_number":"迎仙阁","addr":"丁屋岭1路8号","structural_type":"砖木混结构","layout":"2F-闲置；1F-警务室；B1-闲置；B2-公厕","measured_area":378.07,"land_area":774.58,"current_status":"完好","remark":"警务室为丁屋岭公司无偿提供使用，占地面积含周边流转1亩林地","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/1-1路8号-迎仙阁-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H002","door_number":"寨门宝顶","addr":"寨门宝顶","structural_type":"木结构","layout":"公共-寨门宝顶","measured_area":123,"land_area":271,"current_status":"完好","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/2-寨门宝顶-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-04 01:07:48","area_note":"","invest_status":"已招商"},{"house_id":"H003","door_number":"山寨人家","addr":"丁屋岭1路9号","structural_type":"土木结构","layout":"闲置","measured_area":594.2,"land_area":1104,"current_status":"局部破损","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/3、4-1路9号-山寨人家-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"2层 220.74 ㎡ + 平房 373.46 ㎡（占地共用）","land_shared":true,"units":[{"seq":3,"name":"山寨人家（2层）","measured_area":220.74,"current_status":"完好"},{"seq":4,"name":"山寨人家（平房）","measured_area":373.46,"current_status":"局部破损"}],"invest_status":"招商中"},{"house_id":"H005","door_number":"写生基地","addr":"丁屋岭1路33号","structural_type":"土木结构","layout":"业态-写生基地住宿","measured_area":170.5,"land_area":130.64,"current_status":"完好","remark":"东侧楼体为丁屋岭公司新建","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/5-1路33号-写生基地-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-04 01:07:55","area_note":"","invest_status":"已招商"},{"house_id":"H006","door_number":"临飘楼","addr":"丁屋岭1路17号","structural_type":"土木结构","layout":"宿舍","measured_area":187.08,"land_area":152.04,"current_status":"完好","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/6-1路17号-临飘楼-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H007","door_number":"水养房","addr":"丁屋岭1路19号","structural_type":"土木结构","layout":"宿舍","measured_area":172.2,"land_area":311.86,"current_status":"完好","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/7-1路19号-水养房-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H008","door_number":"大黄屋","addr":"丁屋岭1路20号","structural_type":"土木结构","layout":"宿舍","measured_area":174.44,"land_area":141.9,"current_status":"结构破损","remark":"原国文团队驻场使用，现结构破损","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/8-1路20号-大黄屋-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H009","door_number":"三窟阁","addr":"丁屋岭1路24号","structural_type":"木结构","layout":"1F-土特产商店；2F-足浴、茶饮店","measured_area":85.43,"land_area":104.25,"current_status":"完好","remark":"","contract_status":"到期","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/9-1路24号-三窟阁-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H010","door_number":"特产超市","addr":"丁屋岭1路50号","structural_type":"木结构","layout":"1F-业态-特产超市；2F-宿舍","measured_area":98.58,"land_area":209.32,"current_status":"完好","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/10-1路50号-特产超市-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02 09:13:50","area_note":"","invest_status":"已招商"},{"house_id":"H011","door_number":"办公楼","addr":"丁屋岭1路49号","structural_type":"土木结构","layout":"1F-仓库；2F-宿舍","measured_area":143,"land_area":116.1,"current_status":"完好","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/11-1路49号-办公楼-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H012","door_number":"丁仰和房","addr":"丁屋岭1路48号","structural_type":"土木结构","layout":"闲置-村民无租使用","measured_area":108.04,"land_area":68.22,"current_status":"局部破损","remark":"村民占用","contract_status":"无租使用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/12-1路48号-空屋-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H013","door_number":"财务室","addr":"丁屋岭1路46号","structural_type":"土木结构","layout":"办公-财务办公室","measured_area":74.69,"land_area":54.75,"current_status":"完好","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/13-1路46号-财务室-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-04 01:08:08","area_note":"","invest_status":"已招商"},{"house_id":"H014","door_number":"山房水寨","addr":"丁屋岭1路28号","structural_type":"木结构","layout":"业态-峪咖啡、旅拍馆","measured_area":266.01,"land_area":290.6,"current_status":"完好","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/14、15-山房水寨-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"峪咖啡及木亭 91.88 ㎡ + 山房水寨 174.13 ㎡（占地共用）","land_shared":true,"units":[{"seq":14,"name":"峪咖啡及木亭","measured_area":91.88,"current_status":"完好"},{"seq":15,"name":"山房水寨","measured_area":174.13,"current_status":"完好"}],"invest_status":"招商中"},{"house_id":"H016","door_number":"小瀑布-六角亭","addr":"小瀑布旁","structural_type":"木结构","layout":"公共-观景亭","measured_area":6.03,"land_area":12,"current_status":"完好","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/16-六角亭-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-04 01:08:19","area_note":"","invest_status":"已招商"},{"house_id":"H017","door_number":"滑道上站","addr":"山顶","structural_type":"木结构","layout":"闲置","measured_area":148.44,"land_area":0,"current_status":"完好","remark":"原为滑道管理房，现闲置","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/17-滑道上站管理房-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H018","door_number":"滑道下站","addr":"大瀑布下","structural_type":"木结构","layout":"闲置","measured_area":329.41,"land_area":0,"current_status":"完好","remark":"原为滑道管理房，现闲置","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/18-滑道下站管理房-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H019","door_number":"丁思全房","addr":"栏桥坎上","structural_type":"土木结构","layout":"闲置","measured_area":43.65,"land_area":48.025,"current_status":"局部破损","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/19-丁思全房-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H020","door_number":"白鹤楼","addr":"丁屋岭1路78号","structural_type":"土木结构","layout":"宿舍","measured_area":177.63,"land_area":149.92,"current_status":"完好","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/20-1路78号-白鹤楼-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H021","door_number":"理发店","addr":"丁屋岭1路54号","structural_type":"土木结构","layout":"闲置","measured_area":19.44,"land_area":16.1,"current_status":"完好","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/21-1路54号-理发店-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H022","door_number":"斗笠社","addr":"丁屋岭1路82号","structural_type":"砖木结构","layout":"业态-斗笠社","measured_area":45.01,"land_area":55.88,"current_status":"完好","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/22-1路82号-斗笠社-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H023","door_number":"望福楼","addr":"丁屋岭1路60号","structural_type":"土木结构","layout":"路易艾黎旧居","measured_area":178.4,"land_area":224.04,"current_status":"完好","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/23-1路60号-路易艾黎-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H024","door_number":"水珑阁","addr":"丁屋岭1路85号","structural_type":"砖木结构","layout":"餐饮-牛杂店（村民）","measured_area":115.04,"land_area":52.8,"current_status":"完好","remark":"","contract_status":"到期","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/24-1路85号-水珑阁-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H025","door_number":"工农兵饭店","addr":"村部院内","structural_type":"木结构","layout":"餐饮-工农兵饭店（村民）","measured_area":225.64,"land_area":226.49,"current_status":"完好","remark":"土地产权仍为村集体，房屋为古韵时期建设，以修代租","contract_status":"到期","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/25-村部院内-工农兵饭店-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H026","door_number":"临水斋","addr":"丁屋岭1路90号","structural_type":"木结构","layout":"1F-土特产店（村民）；2F-闲置","measured_area":57.6,"land_area":17.86,"current_status":"完好","remark":"土地产权协议包括1路42号一座","contract_status":"到期","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/26-1路90号-临水斋-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H027","door_number":"裁缝铺","addr":"丁屋岭1路124号","structural_type":"土木结构","layout":"业态-裁缝铺","measured_area":62.8,"land_area":12.98,"current_status":"完好","remark":"土地产权协议包括砻谷寮及裁缝铺一座","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/27-1路124号-裁缝铺-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H028","door_number":"打铁铺","addr":"丁屋岭1路124号","structural_type":"土木结构","layout":"业态-打铁铺","measured_area":26.34,"land_area":34.72,"current_status":"完好","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/28-1路124号-打铁铺-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H029","door_number":"岭泉楼","addr":"丁屋岭1路94号","structural_type":"砖木结构","layout":"餐饮-小吃店（村民）","measured_area":176.31,"land_area":179.09,"current_status":"完好","remark":"","contract_status":"到期","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/29-1路94号-岭泉楼-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H030","door_number":"医疗所","addr":"丁屋岭1路138号","structural_type":"土木结构","layout":"公共-卫生所","measured_area":117.04,"land_area":95.54,"current_status":"完好","remark":"古韵时期免租使用，并给予入驻补助（已暂停）","contract_status":"到期","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/30-1路138号-医疗所-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H031","door_number":"活动场","addr":"丁屋岭1路141号","structural_type":"木结构","layout":"公共-老人活动室","measured_area":24.09,"land_area":25.01,"current_status":"完好","remark":"古韵时期免租使用，并给予设备采购","contract_status":"到期","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/31-1路141号-活动场-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H032","door_number":"铜宝坊","addr":"丁屋岭1路147号","structural_type":"木结构","layout":"土特产店（村民）","measured_area":17.84,"land_area":31.76,"current_status":"完好","remark":"","contract_status":"到期","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/32-1路147号-铜宝坊-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02 07:17:26","area_note":"","exterior_image":"images/exterior/32-铜宝坊-外观.jpg","invest_status":"招商中"},{"house_id":"H033","door_number":"三秀饭店","addr":"丁屋岭1路117号","structural_type":"土木结构","layout":"餐饮-三秀饭店（村民）","measured_area":46.6,"land_area":70.28,"current_status":"完好","remark":"","contract_status":"到期","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/33-1路117号-三秀饭店-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H034","door_number":"走马楼","addr":"丁屋岭1路118号","structural_type":"砖木结构","layout":"餐饮-三秀饭店（村民）","measured_area":225.17,"land_area":314.21,"current_status":"完好","remark":"","contract_status":"到期","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/34-1路118号-走马楼-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H035","door_number":"三叠堂","addr":"丁屋岭1路119号","structural_type":"木结构","layout":"1F-土特产店（村民）；2F-餐饮-三秀饭店","measured_area":227.61,"land_area":242.44,"current_status":"完好","remark":"","contract_status":"到期","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/35-1路119号-三叠堂-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H036","door_number":"丁仰元房","addr":"丁屋岭1路198号","structural_type":"土木结构","layout":"闲置","measured_area":226,"land_area":625.6,"current_status":"局部破损","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/36-1路198号-仰元房-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H037","door_number":"丁金富房","addr":"丁屋岭1路163号","structural_type":"土木结构","layout":"闲置","measured_area":61.58,"land_area":120.8,"current_status":"结构破损","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/37-1路163号-丁金富房-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H038","door_number":"丁思洋、丁万荣房","addr":"丁屋岭1路108号","structural_type":"土木结构","layout":"闲置","measured_area":220.92,"land_area":286.27,"current_status":"局部破损","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/38、39-1路108号-丁思洋、丁万荣房-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"丁思洋房 220.92 ㎡（丁万荣房未单独标注面积，同属一栋）","land_shared":true,"units":[{"seq":38,"name":"丁思洋房","measured_area":220.92,"current_status":"局部破损"},{"seq":39,"name":"丁万荣房","measured_area":null,"current_status":"局部破损"}],"invest_status":"招商中"},{"house_id":"H040","door_number":"仓库","addr":"丁屋岭1路52号","structural_type":"土木结构","layout":"仓库","measured_area":53.62,"land_area":81.5,"current_status":"完好","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/40-1路25号-仓库-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H041","door_number":"仰和烤房","addr":"丁屋岭1路31号","structural_type":"土木结构","layout":"公共-卫生间-青旅配套","measured_area":57.31,"land_area":0,"current_status":"完好","remark":"丁屋岭公司加固改造","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/41-1路31号-仰和烤房-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H042","door_number":"腾水烤房","addr":"丁屋岭1路42号","structural_type":"土木结构","layout":"闲置","measured_area":13.46,"land_area":0,"current_status":"结构破损","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/42-1路42号-腾水烤房-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H043","door_number":"原乐仙小吃店","addr":"丁屋岭1路155号","structural_type":"土木结构","layout":"餐饮-三秀饭店（村民）","measured_area":23.24,"land_area":44.8,"current_status":"完好","remark":"","contract_status":"到期","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/43-1路155号-乐先小吃店-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H044","door_number":"观景台","addr":"丁屋岭1路170号","structural_type":"木结构","layout":"公共-观景台","measured_area":33.88,"land_area":135.51,"current_status":"完好","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/44-1路170号-观景台-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H045","door_number":"丁如松房","addr":"丁屋岭1路149号","structural_type":"土木结构","layout":"餐饮-三秀饭店（村民）","measured_area":20.41,"land_area":46.62,"current_status":"完好","remark":"","contract_status":"到期","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/45-1路149号-丁如松房-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H046","door_number":"丁桥荣房","addr":"丁屋岭1路131号","structural_type":"木结构","layout":"土特产店（村民）","measured_area":30.28,"land_area":42.9,"current_status":"完好","remark":"村民自修自用，目前仍为占用状态","contract_status":"无租使用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/46-1路131号-丁桥荣房-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H047","door_number":"廊桥","addr":"山房水寨区域入口处","structural_type":"木结构","layout":"公共-景观廊","measured_area":70.49,"land_area":88,"current_status":"完好","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/47-栏桥-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H048","door_number":"戏台","addr":"丁屋岭116号","structural_type":"木结构","layout":"公共-戏台","measured_area":75.62,"land_area":106,"current_status":"完好","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/48-戏台-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H049","door_number":"公厕-山房水寨边","addr":"丁屋岭28-5号","structural_type":"木石结构","layout":"公共-公厕","measured_area":21.65,"land_area":26,"current_status":"完好","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/49-丁屋岭28-5号-山房水寨公厕-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H050","door_number":"公厕-工农兵饭店隔壁","addr":"村部旁","structural_type":"砖木结构","layout":"公共-公厕","measured_area":25.31,"land_area":25.42,"current_status":"完好","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/50-村部旁公厕-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H051","door_number":"公厕-三叠堂隔壁","addr":"丁屋岭120号","structural_type":"土木结构","layout":"公共-公厕","measured_area":13.2,"land_area":19.24,"current_status":"完好","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/51-1路120号-公厕-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H052","door_number":"公厕-三窟阁边","addr":"丁屋岭24号","structural_type":"砖混结构","layout":"公共-公厕","measured_area":56.94,"land_area":46.82,"current_status":"完好","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/52-丁屋岭24号-三窟阁公厕-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H053","door_number":"花珍塘长廊","addr":"祖祠旁","structural_type":"木结构","layout":"餐饮-三秀饭店（村民）","measured_area":23.9,"land_area":60.67,"current_status":"完好","remark":"","contract_status":"到期","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/53-花珍塘长廊-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H054","door_number":"瑞希颐养堂","addr":"丁屋岭151号","structural_type":"木结构","layout":"公共-村民集体使用","measured_area":103.38,"land_area":56,"current_status":"完好","remark":"部分土地产权为村民所有，房屋为古韵时期建设，租金村委支付","contract_status":"到期","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/54-1路141号-瑞希颐养堂-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"},{"house_id":"H055","door_number":"三山油坊","addr":"丁屋岭1路69号","structural_type":"土木结构","layout":"闲置","measured_area":10.95,"land_area":17.48,"current_status":"完好","remark":"","contract_status":"自用","image_url":"","current_status_photos":[],"current_status_plan":["images/plans/55-1路69号-三山油坊-模型.pdf"],"renovation_drawings":[],"renovation_photos":[],"created_at":"2026-12-02T09:00:00","updated_at":"2026-12-02T09:00:00","area_note":"","invest_status":"招商中"}],"masterContracts":[{"contract_id":"MC001","contract_number":"HZS2017-011","house_id":"H003","owner_name":"郑神助（独立户）","contract_area":24.78,"roof_condition":"破损","facade_condition":"修缮","structure_condition":"危险","grade":"A","payable_rent":0,"payment_status_master":"待支付","start_date":"","end_date":"","created_at":"2026-08-06T11:00:00","updated_at":"2026-08-06T11:00:00"},{"contract_id":"MC002","contract_number":"HZS2017-020","house_id":"H034","owner_name":"郑其智（独立户）","contract_area":63,"roof_condition":"完好","facade_condition":"修缮","structure_condition":"局部危险","grade":"A","payable_rent":0,"payment_status_master":"待支付","start_date":"","end_date":"","created_at":"2026-08-06T11:00:00","updated_at":"2026-08-06T11:00:00"}],"subContracts":[],"changeLogs":[],"planPositions":{"H003":{"x":21.48,"y":13.89},"H055":{"x":47.87,"y":49.5},"H023":{"x":45.25,"y":47.55},"H028":{"x":52.02,"y":44.67},"H029":{"x":56.65,"y":43.58},"H027":{"x":52.58,"y":44.18},"H025":{"x":49.61,"y":46.13},"H014":{"x":33.49,"y":64.93},"H031":{"x":57.95,"y":40.56},"H030":{"x":56.78,"y":41.34}}};</script>
 </head>
@@ -5920,7 +6058,7 @@ const PAGE_SIZE = 20;
  * 格式：YYMMDD-vN —— 日期 + 当日第 N 次改动，改一次就递增，
  * 线上打开页面即可确认这次发布是否真的传上去了。
  */
-const APP_VERSION = '261204-v1';
+const APP_VERSION = '261204-v2';
 
 // ========== 合约情况（表格原值：自用 / 到期 / 无租使用） ==========
 const CONTRACT_STATUS = ['自用', '到期', '无租使用', '已出租'];
@@ -6487,6 +6625,12 @@ const OverlayHistory = {
     try { history.back(); } catch (e) { this._skip--; }
   },
 
+  /** 只摘掉栈里的标记、不回退历史（覆盖层被别的流程顺带关掉时用，例如全屏 → 详情） */
+  drop(tag) {
+    const i = this.tags.lastIndexOf(tag);
+    if (i !== -1) this.tags.splice(i, 1);
+  },
+
   /** 返回键：关闭栈顶覆盖层 */
   handlePop() {
     if (this._skip > 0) { this._skip--; return; }
@@ -6502,6 +6646,12 @@ const OverlayHistory = {
         break;
       case 'doc':
         if (typeof PlanDoc !== 'undefined' && PlanDoc._overlay) PlanDoc.close();
+        break;
+      case 'status':
+        if (typeof StatusPhotos !== 'undefined' && StatusPhotos._overlay) StatusPhotos.close();
+        break;
+      case 'planfs':
+        if (typeof PlanSection !== 'undefined' && document.getElementById('plan-fullscreen')) PlanSection.closeFullscreen();
         break;
       case 'marker':
         if (typeof PlanMarker !== 'undefined' && document.getElementById('pm-overlay')) PlanMarker.close();
@@ -6541,21 +6691,17 @@ window.addEventListener('popstate', () => OverlayHistory.handlePop());
  * 三维页里的标注点击通过 zhaozu3d/bridge.js 的 postMessage 回传序号（seq），
  * 序号与列表卡片一一对应（Biz.allCards()）。
  */
-const PLAN_VIEW_MODE_KEY = 'dwl_plan_view_mode';
+const PLAN_VIEW_MODE_KEY = 'dwl_plan_view_mode';   // 旧版本用它记住上次选择，现已废弃
 
 const Plan3D = {
   SRC: 'zhaozu3d/index.html?v=16',
   _frameReady: false,
   _wired: false,
+  _mode: '2d',          // 每次进入程序都从二维底图开始（不做持久化，避免下次打开停在三维）
 
-  get mode() {
-    try { return localStorage.getItem(PLAN_VIEW_MODE_KEY) === '3d' ? '3d' : '2d'; }
-    catch (e) { return '2d'; }
-  },
+  get mode() { return this._mode; },
 
-  set mode(v) {
-    try { localStorage.setItem(PLAN_VIEW_MODE_KEY, v === '3d' ? '3d' : '2d'); } catch (e) {}
-  },
+  set mode(v) { this._mode = v === '3d' ? '3d' : '2d'; },
 
   /** 一次性绑定三维页回传的消息（全局只绑一次） */
   _wire() {
@@ -7118,18 +7264,26 @@ const PlanSection = {
     this._clampPan(vp);
     this._applyTransform(canvas);
 
-    // 全屏内仅查看：双指缩放 / 单指拖拽；空白点按退出；
-    // 总平图标点 → 弹浮窗（浮窗内再点进详情），区位图标点 → 直接退出全屏
+    // 全屏内仅查看：双指缩放 / 单指拖拽；
+    // 空白处单击不再退出（手机上极易误触，且退出后找不到原来的视图）——只保留左上 × 与返回键；
+    // 总平图标点 → 弹浮窗（浮窗内再点进详情），区位图标点 → 退出全屏
     this._bindTouch(vp, {
       allowMarkerDrag: false,
-      onBlankTap: () => this.closeFullscreen(),
       onHotspotTap: (id) => {
         if (kind === 'plan' && id) this._showSheet(id);
-        else this.closeFullscreen();
+        else this.requestCloseFullscreen();
       }
     });
 
-    ov.querySelector('.plan-fs-close').addEventListener('click', () => this.closeFullscreen());
+    ov.querySelector('.plan-fs-close').addEventListener('click', () => this.requestCloseFullscreen());
+    // 返回键逐层关闭：全屏也压一条历史，避免返回直接把整个链接退掉
+    if (typeof OverlayHistory !== 'undefined') OverlayHistory.push('planfs');
+  },
+
+  /** 用户主动退出全屏（× / 返回键）：关 DOM 并回退历史 */
+  requestCloseFullscreen() {
+    if (typeof OverlayHistory !== 'undefined') OverlayHistory.requestClose('planfs', () => this.closeFullscreen());
+    else this.closeFullscreen();
   },
 
   /** 退出全屏查看模式：把画布搬回原位并恢复内联视图状态 */
@@ -7163,10 +7317,24 @@ const PlanSection = {
       PlanSection.view.panY = d.panY + dy;
       PlanSection._applyTransform();
     } else if (d.type === 'marker') {
-      if (PlanSection.locked) return; // 锁定状态不移动标点
       const dx = e.clientX - d.startX;
       const dy = e.clientY - d.startY;
+      // 位移判定要在 locked 分支之前做：否则从名称/标点上按下拖拽时 d.moved 永远为 false，
+      // 松手会被当成"点击"直接跳详情（名称可点后面积变大，很容易误触）
       if (Math.abs(dx) > 3 || Math.abs(dy) > 3) d.moved = true;
+      if (PlanSection.locked) {
+        // 锁定态标点不可移动：一旦拖动就转为平移底图，跟手且不跳页
+        if (d.moved) {
+          d.type = 'pan';
+          d.panX = PlanSection.view.panX;
+          d.panY = PlanSection.view.panY;
+          d.startX = e.clientX;
+          d.startY = e.clientY;
+          const vp = document.getElementById('plan-viewport');
+          if (vp) vp.style.cursor = 'grabbing';
+        }
+        return;
+      }
 
       if (d.moved) {
         // 计算标点在 canvas 中的新百分比位置
@@ -7948,7 +8116,11 @@ const PlanSection = {
   goToHouse(houseId) {
     this.locked = true; // 退出房屋定位时自动恢复锁定
     // 全屏查看态下点浮窗进详情：必须先把画布搬回原位并撤掉全屏层，否则详情页被全屏层盖住
-    if (document.getElementById('plan-fullscreen')) this.closeFullscreen();
+    if (document.getElementById('plan-fullscreen')) {
+      this.closeFullscreen();
+      // 全屏历史条目不回退（马上要 push 详情），只摘掉栈里的标记，避免返回键多按一次
+      if (typeof OverlayHistory !== 'undefined') OverlayHistory.drop('planfs');
+    }
     if (typeof Plan3D !== 'undefined' && Plan3D.isFullscreen) Plan3D.leaveForDetail();
     this._hideSheet();
     this._hideTooltip();
@@ -9481,6 +9653,13 @@ const DetailPanel = {
     PlanDoc.open(this.currentId);
   },
 
+  /** 查看 / 维护房屋现状照片（与平面图面板同一套交互：预览 + 上传 + 移除 + 大图） */
+  openStatus() {
+    if (!this.currentId) return;
+    if (typeof StatusPhotos === 'undefined') { Utils.toast('现状照片模块未加载', 'error'); return; }
+    StatusPhotos.open(this.currentId);
+  },
+
   /** 选择并设置房屋外观图（详情页顶部大图 / 列表缩略图 / 底图悬停卡共用一张） */
   pickExterior() {
     if (!this.currentId || READONLY) return;
@@ -9666,8 +9845,10 @@ const DetailPanel = {
     if (typeof DetailMap !== 'undefined') DetailMap.mount(document.getElementById('dv-map'), house.house_id);
 
     const planCount = (house.current_status_plan || []).filter(u => u && String(u).trim()).length;
+    const photoCount = (house.current_status_photos || []).filter(u => u && String(u).trim()).length;
     foot.innerHTML = `
       <button class="btn sp-btn-main${planCount ? '' : ' is-empty'}" onclick="DetailPanel.openPlan()">查看平面图${planCount ? `<span class="sp-btn-num">${planCount}</span>` : ''}</button>
+      <button class="btn sp-btn-sub${photoCount ? '' : ' is-empty'}" onclick="DetailPanel.openStatus()">查看房屋现状${photoCount ? `<span class="sp-btn-num">${photoCount}</span>` : ''}</button>
       <button class="btn" onclick="DetailPanel.locate()">在底图中定位</button>
       <button class="btn readonly-hide" onclick="DetailPage.editHouseInfo()">编辑</button>
     `;
@@ -10188,6 +10369,303 @@ document.addEventListener('keydown', (e) => {
   };
 
   window.PlanDoc = PlanDoc;
+})();
+
+</script>
+  <script>
+/* 房屋现状照片面板 StatusPhotos
+ * - 与「查看平面图」(PlanDoc) 同一套外壳与操作逻辑：一屏看一张、底部缩略图条切换、
+ *   上传 / 移除、Esc 关闭、←/→ 切换、点图片看大图（Viewer 灯箱）
+ * - 数据落在 house.current_status_photos（数组，按顺序展示）
+ * - 上传优先写入项目 images/photos/（本地服务 /__upload，X-Upload-Dir: photos），
+ *   失败时降级为内嵌存储（图片压缩）
+ */
+(function () {
+  const FIELD = 'current_status_photos';
+
+  function isDataUrl(u) { return /^data:/i.test(String(u || '')); }
+
+  function esc(s) { return (typeof Utils !== 'undefined' && Utils.esc) ? Utils.esc(s) : String(s == null ? '' : s); }
+
+  function photoName(u) {
+    const s = String(u || '');
+    if (isDataUrl(s)) return '内嵌照片';
+    const base = s.split('/').pop() || s;
+    try { return decodeURIComponent(base); } catch (e) { return base; }
+  }
+
+  /** 缩略图地址（有 thumbs 就用，省流量） */
+  function thumb(u) {
+    if (typeof Utils !== 'undefined' && Utils.thumbUrl) {
+      try { return Utils.thumbUrl(u) || u; } catch (e) { /* ignore */ }
+    }
+    return u;
+  }
+
+  const StatusPhotos = {
+    houseId: null,
+    index: 0,
+    _overlay: null,
+
+    isOpen() { return !!(this._overlay && document.body.contains(this._overlay)); },
+
+    paths() {
+      const h = DB.getHouseById(this.houseId);
+      const arr = (h && h[FIELD]) || [];
+      return arr.filter(u => u && String(u).trim());
+    },
+
+    open(houseId) {
+      const h = DB.getHouseById(houseId);
+      if (!h) return;
+      this.houseId = houseId;
+      this.index = 0;
+      if (this._overlay) { this._overlay.remove(); this._overlay = null; }
+
+      const ov = document.createElement('div');
+      ov.className = 'pd-overlay';
+      ov.id = 'sv-overlay';
+      ov.innerHTML =
+        '<div class="pd-panel" role="dialog" aria-label="房屋现状">' +
+          '<div class="pd-head">' +
+            '<div class="pd-head-main">' +
+              '<span class="pd-seq" id="sv-seq"></span>' +
+              '<div class="pd-head-text">' +
+                '<div class="pd-title" id="sv-title"></div>' +
+                '<div class="pd-sub" id="sv-sub"></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="pd-tools" id="sv-tools"></div>' +
+          '</div>' +
+          '<div class="pd-view" id="sv-view"></div>' +
+          '<div class="sv-strip" id="sv-strip"></div>' +
+        '</div>';
+      ov.addEventListener('click', (e) => { if (e.target === ov) this.requestClose(); });
+      document.body.appendChild(ov);
+      document.body.classList.add('pd-open');
+      this._overlay = ov;
+
+      this._onKey = (e) => {
+        if (e.key === 'Escape') this.requestClose();
+        else if (e.key === 'ArrowRight' && this.paths().length > 1) this.select(this.index + 1);
+        else if (e.key === 'ArrowLeft' && this.paths().length > 1) this.select(this.index - 1);
+      };
+      document.addEventListener('keydown', this._onKey);
+      this._paint();
+      if (typeof OverlayHistory !== 'undefined') OverlayHistory.push('status');
+    },
+
+    requestClose() {
+      if (typeof OverlayHistory !== 'undefined') OverlayHistory.requestClose('status', () => this.close());
+      else this.close();
+    },
+
+    close() {
+      if (this._overlay) {
+        this._overlay.remove();
+        this._overlay = null;
+        document.body.classList.remove('pd-open');
+        document.removeEventListener('keydown', this._onKey);
+      }
+    },
+
+    /* ---------------- 渲染 ---------------- */
+    _paint() {
+      if (!this._overlay) return;
+      const h = DB.getHouseById(this.houseId);
+      if (!h) { this.close(); return; }
+      const paths = this.paths();
+      if (this.index >= paths.length) this.index = Math.max(0, paths.length - 1);
+      if (this.index < 0) this.index = 0;
+      const editable = !READONLY;
+      const cur = paths[this.index] || '';
+
+      document.getElementById('sv-seq').textContent = Biz.seqLabel(h);
+      document.getElementById('sv-title').textContent = h.door_number || '房屋现状';
+      document.getElementById('sv-sub').textContent =
+        [h.addr, paths.length ? '共 ' + paths.length + ' 张' : '暂无照片'].filter(Boolean).join(' · ');
+
+      document.getElementById('sv-tools').innerHTML =
+        (cur && !isDataUrl(cur) ? '<button class="pd-btn" onclick="StatusPhotos.openRaw()">新窗口打开</button>' : '') +
+        (editable ? '<button class="pd-btn pd-btn-main" onclick="StatusPhotos.pickUpload()">上传照片</button>' : '') +
+        '<button class="pd-icon" title="关闭（Esc）" onclick="StatusPhotos.requestClose()">×</button>';
+
+      const view = document.getElementById('sv-view');
+      if (!paths.length) {
+        view.innerHTML =
+          '<div class="pd-empty">' +
+            '<div class="pd-empty-t">暂无房屋现状照片</div>' +
+            (editable
+              ? '<div class="pd-empty-s">点右上「上传照片」添加，可一次选多张<br>建议拍：外观全貌、各层内部、破损部位</div>'
+              : '') +
+          '</div>';
+      } else {
+        view.innerHTML =
+          '<div class="sv-viewwrap" onclick="StatusPhotos.zoom(' + this.index + ')">' +
+            '<img class="sv-img" src="' + esc(cur) + '" alt="房屋现状" onerror="StatusPhotos._missing(this)">' +
+          '</div>' +
+          (paths.length > 1
+            ? '<button class="sv-nav prev" title="上一张" onclick="event.stopPropagation();StatusPhotos.select(' + (this.index - 1) + ')">‹</button>' +
+              '<button class="sv-nav next" title="下一张" onclick="event.stopPropagation();StatusPhotos.select(' + (this.index + 1) + ')">›</button>'
+            : '');
+      }
+
+      const strip = document.getElementById('sv-strip');
+      if (!paths.length) { strip.innerHTML = ''; strip.style.display = 'none'; return; }
+      strip.style.display = '';
+      strip.innerHTML = paths.map((u, i) => {
+        const x = editable
+          ? '<span class="sv-thumb-x" role="button" title="移除这张" onclick="event.stopPropagation();StatusPhotos.remove(' + i + ')">×</span>'
+          : '';
+        return '<button class="sv-thumb' + (i === this.index ? ' active' : '') + '" title="' + esc(photoName(u)) + '"' +
+            ' onclick="StatusPhotos.select(' + i + ')">' +
+            '<img src="' + esc(thumb(u)) + '" alt="" loading="lazy" decoding="async"' +
+              ' onerror="this.onerror=null;this.src=this.getAttribute(\'data-full\')||\'\';" data-full="' + esc(u) + '">' +
+            '<span class="sv-thumb-idx">' + (i + 1) + '</span>' +
+            x +
+          '</button>';
+      }).join('');
+    },
+
+    select(i) {
+      const n = this.paths().length;
+      if (!n) return;
+      this.index = ((i % n) + n) % n;
+      this._paint();
+    },
+
+    /** 点大图：进灯箱（与详情页照片网格同一套 Viewer） */
+    zoom(i) {
+      const imgs = this.paths();
+      if (!imgs.length) return;
+      const u = imgs[i];
+      if (!u) return;
+      if (typeof Viewer !== 'undefined') Viewer.openImages(imgs, i);
+    },
+
+    openRaw() {
+      const u = this.paths()[this.index];
+      if (u) window.open(u, '_blank', 'noopener');
+    },
+
+    _missing(imgEl) {
+      const view = document.getElementById('sv-view');
+      if (!view) return;
+      const name = photoName(imgEl.getAttribute('src') || '');
+      view.innerHTML =
+        '<div class="pd-empty">' +
+          '<div class="pd-empty-t">照片文件未找到</div>' +
+          '<div class="pd-empty-s">「' + esc(name) + '」不在项目 images/photos 目录中。<br>' +
+            '可能是换电脑拷贝时漏了文件，或发布时未包含该照片。</div>' +
+          '<div class="pd-miss-ops">' +
+            (READONLY ? '' :
+              '<button class="pd-btn pd-btn-main" onclick="StatusPhotos.remove(' + this.index + ')">从清单移除</button>') +
+          '</div>' +
+        '</div>';
+    },
+
+    /* ---------------- 数据写入 ---------------- */
+    _save(arr, op) {
+      try {
+        DB.updateHouse(this.houseId, { [FIELD]: arr }, op || '房屋现状维护');
+      } catch (e) {
+        Utils.toast('保存失败：本地存储空间可能已满', 'error');
+        return false;
+      }
+      if (typeof DetailPanel !== 'undefined' && DetailPanel.currentId === this.houseId) DetailPanel.refresh();
+      return true;
+    },
+
+    remove(i) {
+      if (READONLY) return;
+      const arr = this.paths().slice();
+      if (i < 0 || i >= arr.length) return;
+      const name = photoName(arr[i]);
+      arr.splice(i, 1);
+      if (this.index >= arr.length) this.index = Math.max(0, arr.length - 1);
+      if (this._save(arr, '移除房屋现状照片')) {
+        Utils.toast('已移除「' + name + '」', 'success');
+        this._paint();
+      }
+    },
+
+    /* ---------------- 上传 ---------------- */
+    pickUpload() {
+      if (READONLY) return;
+      const inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = 'image/*';
+      inp.multiple = true;
+      inp.style.display = 'none';
+      inp.onchange = () => {
+        const files = Array.prototype.slice.call(inp.files || []);
+        inp.remove();
+        if (files.length) this._upload(files);
+      };
+      document.body.appendChild(inp);
+      inp.click();
+    },
+
+    _postFile(file, name) {
+      return new Promise((resolve, reject) => {
+        let xhr;
+        try { xhr = new XMLHttpRequest(); } catch (e) { reject(e); return; }
+        xhr.open('POST', '/__upload', true);
+        xhr.timeout = 30000;
+        xhr.setRequestHeader('X-File-Name', encodeURIComponent(name));
+        xhr.setRequestHeader('X-Upload-Dir', 'photos');
+        xhr.onload = () => {
+          try {
+            const j = JSON.parse(xhr.responseText || '{}');
+            if (xhr.status === 200 && j && j.ok && j.path) resolve(j.path);
+            else reject(new Error('upload rejected'));
+          } catch (e) { reject(e); }
+        };
+        xhr.onerror = () => reject(new Error('network'));
+        xhr.ontimeout = () => reject(new Error('timeout'));
+        try { xhr.send(file); } catch (e) { reject(e); }
+      });
+    },
+
+    _upload(files) {
+      const h = DB.getHouseById(this.houseId);
+      if (!h) return;
+      const seq = String((typeof Biz !== 'undefined' && Biz.seqOf) ? Biz.seqOf(h) : '').padStart(2, '0');
+      const safe = String(h.door_number || '房屋').replace(/[\\/:*?"<>|\s]/g, '_');
+      const base = this.paths().length;
+      Utils.toast('正在保存 ' + files.length + ' 张照片…', 'info');
+
+      const tasks = files.map((f, i) => {
+        const ext = /\.png$/i.test(f.name || '') ? '.png' : '.jpg';
+        const name = seq + '-' + safe + '-现状' + (base + i + 1) + ext;
+        return this._postFile(f, name)
+          .catch(() => null)
+          .then((url) => {
+            if (url) return url;
+            // 兜底：内嵌存储（无本地服务 / 发布版）
+            if (typeof DetailPage !== 'undefined' && DetailPage._compressImage) {
+              return DetailPage._compressImage(f, 1600, 0.84).catch(() => null);
+            }
+            return null;
+          });
+      });
+
+      Promise.all(tasks).then((urls) => {
+        const ok = urls.filter(Boolean);
+        if (!ok.length) { Utils.toast('没有照片被保存', 'error'); return; }
+        const arr = this.paths().slice();
+        const first = arr.length;
+        ok.forEach(u => { if (arr.indexOf(u) === -1) arr.push(u); });
+        if (this._save(arr, '档案新增房屋现状照片')) {
+          this.index = first;
+          Utils.toast('已添加 ' + ok.length + ' 张照片', 'success');
+          this._paint();
+        }
+      });
+    }
+  };
+
+  window.StatusPhotos = StatusPhotos;
 })();
 
 </script>
@@ -10716,7 +11194,7 @@ async function buildViewerHtml() {
   if (READONLY) throw new Error('当前为查看版，无法再次发布');
   const jsPaths = ['js/imported_media.js', 'js/data.js', 'js/auth.js', 'js/config.js', 'js/utils.js', 'js/history.js',
     'js/plan3d.js', 'js/plan.js', 'js/plan-marker.js', 'js/plan-library.js', 'js/asset-manifest.js', 'js/modals.js', 'js/detail-map.js', 'js/detail.js',
-    'js/plan-doc.js', 'js/viewer.js', 'js/app.js'];
+    'js/plan-doc.js', 'js/status-photo.js', 'js/viewer.js', 'js/app.js'];
   const read = async (p) => {
     const r = await fetch(p, { cache: 'no-store' });
     if (!r.ok) throw new Error('读取失败: ' + p + ' (' + r.status + ')');
@@ -10876,6 +11354,7 @@ async function syncAssets(token) {
     DB.getHouses().forEach(h => {
       pushPath(h.exterior_image);
       pushPath(h.current_status_plan);
+      pushPath(h.current_status_photos);
     });
   } catch (_) {}
   try {
