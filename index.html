@@ -6058,7 +6058,7 @@ const PAGE_SIZE = 20;
  * 格式：YYMMDD-vN —— 日期 + 当日第 N 次改动，改一次就递增，
  * 线上打开页面即可确认这次发布是否真的传上去了。
  */
-const APP_VERSION = '261204-v2';
+const APP_VERSION = '261204-v3';
 
 // ========== 合约情况（表格原值：自用 / 到期 / 无租使用） ==========
 const CONTRACT_STATUS = ['自用', '到期', '无租使用', '已出租'];
@@ -6895,17 +6895,15 @@ const Plan3D = {
     const id = hit.house.house_id;
     if (!id) return;
     if (typeof PlanSection === 'undefined') return;
-    // 全屏内（电脑/手机一致）：先弹房屋浮窗，点浮窗再进详情
-    if (this.isFullscreen) {
+    // 手机（含三维全屏）：先弹房屋浮窗，点浮窗再进详情
+    if (PlanSection._isTouchUI()) {
       PlanSection._hideTooltip();
       PlanSection._showSheet(id);
       return;
     }
-    if (PlanSection._isTouchUI()) {
-      PlanSection._showSheet(id);        // 手机：先浮窗，点浮窗再进详情
-    } else {
-      PlanSection.goToHouse(id);         // 桌面：直接进详情
-    }
+    // 电脑端：悬停已经有信息卡，点击直接进详情（全屏内外一致）
+    PlanSection._hideTooltip();
+    PlanSection.goToHouse(id);
   }
 };
 
