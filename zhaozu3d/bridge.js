@@ -38,6 +38,28 @@
     }
   } catch (e) {}
 
+  // 全屏按钮：嵌入态交给父页面做「覆盖层全屏」
+  // 原生 Fullscreen API 在 iframe 里、尤其在 iOS Safari 上不可用（元素级全屏不支持），
+  // 而且真全屏后父页面的房屋浮窗会被全屏层盖住，所以统一由主站接管。
+  var embedded = false;
+  try { embedded = !!(window.parent && window.parent !== window); } catch (e) {}
+  var fsBtn = document.getElementById('fullscreen');
+  if (fsBtn) {
+    if (embedded) {
+      fsBtn.onclick = null;                       // 顶掉原包的原生全屏
+      fsBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        post({ type: 'zhaozu-viewer', action: 'fullscreen' });
+      }, true);
+    } else {
+      // 独立打开时退回原生行为（原包已绑，这里只保证图标语义正确）
+      document.addEventListener('fullscreenchange', function () {
+        fsBtn.title = document.fullscreenElement ? '退出全屏' : '全屏';
+      });
+    }
+  }
+
   var dx = 0, dy = 0;
   layer.addEventListener('pointerdown', function (e) {
     var el = e.target && e.target.closest ? e.target.closest('.lbl') : null;
