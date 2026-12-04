@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<title>丁屋岭 · 招租资产总图</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#eaf1f7" />
+<meta name="description" content="丁屋岭招租资产总图 · SketchUp 模型只读三维浏览，支持电脑与手机访问" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d2b36'/%3E%3Cpath d='M7 19l9-5 9 5-9 5-9-5z' fill='%23f5bf00'/%3E%3Cpath d='M16 6l9 5-9 5-9-5 9-5z' fill='%23ffffff' opacity='.9'/%3E%3C/svg%3E" />
+<style>
+  :root{
+    --ink:#0f1a22;
+    --muted:#67798a;
+    --line:rgba(16,30,42,.10);
+    --panel:rgba(255,255,255,.82);
+    --panel-solid:#fff;
+    --accent:#1d2b36;
+    --shadow:0 10px 30px -12px rgba(14,28,40,.28), 0 2px 8px -2px rgba(14,28,40,.12);
+    --r:14px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(120% 80% at 50% 0%, #dfeaf4 0%, #eef4f9 42%, #f8fafb 100%);
+    overflow:hidden;
+    overscroll-behavior:none;
+    -webkit-user-select:none;user-select:none;
+  }
+  canvas#view{
+    position:fixed;inset:0;width:100%;height:100%;display:block;
+    touch-action:none;cursor:grab;
+  }
+  canvas#view:active{cursor:grabbing}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:fixed;top:0;left:0;right:0;z-index:20;
+    display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+    padding:calc(14px + env(safe-area-inset-top)) 16px 0 16px;
+    pointer-events:none;
+  }
+  .brand{
+    pointer-events:auto;flex:0 0 auto;
+    display:flex;flex-direction:column;gap:3px;
+    padding:11px 16px 12px;
+    background:var(--panel);
+    -webkit-backdrop-filter:blur(14px) saturate(140%);
+    backdrop-filter:blur(14px) saturate(140%);
+    border:1px solid var(--line);
+    border-radius:var(--r);
+    box-shadow:var(--shadow);
+  }
+  .brand .kicker{
+    font-size:10.5px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;
+    display:flex;align-items:center;gap:7px;white-space:nowrap;
+  }
+  .dot{width:5px;height:5px;border-radius:50%;background:#4f9d69;box-shadow:0 0 0 3px rgba(79,157,105,.14)}
+  .brand h1{
+    margin:0;font-size:16.5px;font-weight:600;letter-spacing:.02em;line-height:1.25;white-space:nowrap;
+  }
+  .brand .sub{font-size:11.5px;color:var(--muted);letter-spacing:.02em}
+
+  .tools{
+    pointer-events:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;
+  }
+  .seg{
+    display:flex;padding:3px;gap:2px;
+    background:var(--panel);
+    -webkit-backdrop-filter:blur(14px) saturate(140%);
+    backdrop-filter:blur(14px) saturate(140%);
+    border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow);
+  }
+  .seg button{
+    appearance:none;border:0;background:transparent;color:var(--muted);
+    font:inherit;font-size:12px;letter-spacing:.02em;
+    padding:6px 11px;border-radius:8px;cursor:pointer;transition:.16s;
+    white-space:nowrap;
+  }
+  .seg button:hover{color:var(--ink);background:rgba(16,30,42,.05)}
+  .seg button.on{background:var(--accent);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.16)}
+  .icon-btn{
+    appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    width:36px;height:36px;border-radius:11px;cursor:pointer;box-shadow:var(--shadow);
+    display:grid;place-items:center;transition:.16s;
+  }
+  .icon-btn:hover{background:#fff}
+  .icon-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ---------- bottom bar ---------- */
+  .bottombar{
+    position:fixed;left:50%;transform:translateX(-50%);z-index:20;
+    bottom:calc(16px + env(safe-area-inset-bottom));
+    display:flex;align-items:center;gap:8px;
+    padding:7px;max-width:calc(100vw - 24px);
+    background:var(--panel);
+    -webkit-backdrop-filter:blur(16px) saturate(150%);
+    backdrop-filter:blur(16px) saturate(150%);
+    border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+    overflow-x:auto;scrollbar-width:none;
+  }
+  .bottombar::-webkit-scrollbar{display:none}
+  .group{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+  .sep{width:1px;height:18px;background:var(--line);flex:0 0 auto;margin:0 3px}
+  .chip{
+    appearance:none;border:0;background:transparent;color:#3a4b59;font:inherit;font-size:12.5px;
+    padding:7px 12px;border-radius:10px;cursor:pointer;white-space:nowrap;transition:.15s;
+  }
+  .chip:hover{background:rgba(16,30,42,.055);color:var(--ink)}
+  .chip.on{background:var(--accent);color:#fff}
+  .chip.ghost{color:var(--muted)}
+
+  /* ---------- help / hint ---------- */
+  .hint{
+    position:fixed;left:16px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:19;
+    font-size:11.5px;color:#5c6e7d;line-height:1.9;
+    padding:9px 13px;border-radius:11px;
+    background:rgba(255,255,255,.66);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    border:1px solid var(--line);
+    pointer-events:none;max-width:240px;
+  }
+  .hint b{font-weight:600;color:#374b5b}
+
+  #help{
+    position:fixed;top:calc(62px + env(safe-area-inset-top));right:16px;z-index:30;
+    width:268px;padding:16px 18px 15px;
+    background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--r);
+    box-shadow:0 24px 48px -18px rgba(14,28,40,.35);
+    transform-origin:top right;
+    opacity:0;transform:scale(.96) translateY(-6px);pointer-events:none;transition:.18s ease;
+  }
+  #help.open{opacity:1;transform:none;pointer-events:auto}
+  #help h3{margin:0 0 10px;font-size:13px;font-weight:600;letter-spacing:.02em;display:flex;justify-content:space-between;align-items:center}
+  #help ul{margin:0;padding:0;list-style:none;font-size:12px;color:#4a5c6a;line-height:1.5}
+  #help li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed rgba(16,30,42,.08)}
+  #help li:last-child{border:0}
+  #help kbd{
+    font:inherit;font-size:11px;color:var(--ink);background:#f1f5f8;border:1px solid var(--line);
+    border-bottom-width:2px;border-radius:6px;padding:1px 6px;white-space:nowrap;
+  }
+  #help-close{appearance:none;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:15px;line-height:1;padding:2px 0 2px 8px}
+
+  /* ---------- 标注（来自 SketchUp 文字实体） ---------- */
+  #labels{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+  #labels.off{display:none}
+  .lbl{
+    position:absolute;left:0;top:0;transform:translate(-50%,-100%);
+    display:flex;align-items:baseline;gap:5px;
+    padding:2px 7px 3px;border-radius:7px;
+    background:rgba(255,255,255,.9);
+    border:1px solid rgba(16,30,42,.14);
+    box-shadow:0 3px 9px -5px rgba(14,28,40,.5);
+    font-size:11px;line-height:1.3;color:#16232d;white-space:nowrap;
+  }
+  .lbl.off{visibility:hidden}
+  .lbl .no{
+    font-size:9px;font-weight:600;color:#8a6a12;background:rgba(240,183,0,.22);
+    border-radius:4px;padding:0 4px;line-height:1.5;align-self:center;
+  }
+  .lbl .nm{font-weight:600}
+  .lbl .ar{font-size:9.5px;color:#67798a;font-variant-numeric:tabular-nums}
+  .lbl::after{
+    content:'';position:absolute;left:50%;bottom:-12px;width:1px;height:12px;
+    background:linear-gradient(rgba(45,70,90,.45),rgba(45,70,90,.16));
+  }
+  .lbl::before{
+    content:'';position:absolute;left:50%;bottom:-14px;width:5px;height:5px;margin-left:-2.5px;
+    border-radius:50%;background:rgba(45,70,90,.5);box-shadow:0 0 0 1.5px rgba(255,255,255,.6);
+  }
+  /* 靠近画面顶部时翻到锚点下方，引线朝上 */
+  .lbl.below{transform:translate(-50%,0)}
+  .lbl.below::after{
+    top:-12px;bottom:auto;
+    background:linear-gradient(rgba(45,70,90,.16),rgba(45,70,90,.45));
+  }
+  .lbl.below::before{top:-14px;bottom:auto}
+
+  /* ---------- loading ---------- */
+  #loading{
+    position:fixed;inset:0;z-index:60;display:grid;place-items:center;
+    background:linear-gradient(180deg,#e7eff6,#f7fafc);
+    transition:opacity .5s ease, visibility .5s;
+  }
+  #loading.done{opacity:0;visibility:hidden}
+  .loadbox{width:min(280px,72vw);text-align:center}
+  .loadbox .name{font-size:15px;font-weight:600;letter-spacing:.04em;margin-bottom:5px}
+  .loadbox .cap{font-size:11.5px;color:var(--muted);letter-spacing:.05em;margin-bottom:18px}
+  .track{height:3px;border-radius:3px;background:rgba(16,30,42,.10);overflow:hidden}
+  .track > i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#4a6b83,#1d2b36);transition:width .25s ease}
+  .pct{margin-top:9px;font-size:11px;color:var(--muted);letter-spacing:.08em;font-variant-numeric:tabular-nums}
+  .load-fail{font-size:14px;font-weight:600;line-height:1.7}
+  .load-fail span{font-size:12px;font-weight:400;color:var(--muted)}
+
+  .mobile-only{display:none !important}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:760px){
+    .topbar{padding:calc(10px + env(safe-area-inset-top)) 10px 0;align-items:flex-start}
+    .brand{padding:7px 10px 8px;border-radius:11px;gap:2px}
+    .brand h1{font-size:13px;letter-spacing:0}
+    .brand .sub{display:none}
+    .brand .kicker{font-size:9px;letter-spacing:.08em;gap:5px}
+    .tools{gap:4px}
+    .seg{padding:2px;border-radius:9px}
+    .seg button{padding:5px 8px;font-size:11px;border-radius:7px}
+    .lbl{font-size:10px;padding:2px 6px 3px;gap:4px}
+    .lbl .ar{font-size:9px}
+    .lbl .no{font-size:8.5px}
+    .icon-btn{width:30px;height:30px;border-radius:9px}
+    .icon-btn svg{width:14px;height:14px}
+    .hint{display:none}
+    .mobile-only{display:flex !important}
+    .desktop-only{display:none !important}
+    .bottombar{
+      left:0;right:0;transform:none;bottom:0;border-radius:0;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+      border-left:0;border-right:0;border-bottom:0;max-width:none;
+      justify-content:flex-start;
+    }
+    .bottombar .grp-views{order:1}
+    .bottombar .sep-s{order:2}
+    .bottombar .grp-fit{order:3}
+    .bottombar .grp-scenes{order:4}
+    .chip{padding:7px 9px;font-size:11.5px}
+    .chip.on{background:var(--accent)}
+    #help{right:10px;left:10px;width:auto;top:calc(56px + env(safe-area-inset-top))}
+    #loading .name{font-size:14px}
+  }
+  @media (max-width:420px){
+    .brand .sub{display:none}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="view"></canvas>
+<div id="labels"></div>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="kicker"><span class="dot"></span>丁屋岭 · 资产测绘</div>
+    <h1>招租资产总图</h1>
+    <div class="sub">SketchUp 模型 · 只读浏览 · 不可编辑</div>
+  </div>
+
+  <div class="tools">
+    <button class="icon-btn" id="fullscreen" title="全屏" aria-label="全屏">
+      <svg viewBox="0 0 24 24"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/></svg>
+    </button>
+    <button class="icon-btn" id="help-toggle" title="操作说明" aria-label="操作说明">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.2 2.6c-.6.2-.8.7-.8 1.3v.4"/><path d="M12 16.6v.01"/></svg>
+    </button>
+  </div>
+</div>
+
+<div id="help">
+  <h3>操作说明 <button id="help-close" aria-label="关闭">×</button></h3>
+  <ul>
+    <li class="desktop-only"><span>环绕旋转</span><kbd>中键 / 左键拖动</kbd></li>
+    <li class="desktop-only"><span>平移视图</span><kbd>Shift + 拖动</kbd></li>
+    <li class="desktop-only"><span>缩放</span><kbd>滚轮</kbd></li>
+    <li class="desktop-only"><span>充满视图</span><kbd>Z</kbd></li>
+    <li class="desktop-only"><span>标注开关</span><kbd>L</kbd></li>
+    <li class="mobile-only"><span>环绕旋转</span><kbd>单指拖动</kbd></li>
+    <li class="mobile-only"><span>缩放</span><kbd>双指捏合</kbd></li>
+    <li class="mobile-only"><span>平移</span><kbd>双指拖动</kbd></li>
+  </ul>
+</div>
+
+<div class="hint desktop-only">
+  <b>中键拖动</b> 环绕 · <b>Shift+拖动</b> 平移<br>
+  <b>滚轮</b> 指向光标缩放 · <b>Z</b> 充满视图
+</div>
+
+<div class="bottombar">
+  <div class="group grp-scenes" id="scene-wrap" hidden>
+    <span id="scenes" style="display:flex;gap:4px"></span>
+    <div class="sep"></div>
+  </div>
+  <div class="group grp-views">
+    <button class="chip" data-view="iso">轴测</button>
+    <button class="chip" data-view="top">俯视</button>
+  </div>
+  <div class="sep sep-s"></div>
+  <div class="group grp-fit">
+    <button class="chip ghost on" id="shadow-toggle">阴影</button>
+    <button class="chip ghost on" id="label-toggle">标注</button>
+    <button class="chip ghost" id="fit">充满视图</button>
+    <button class="chip ghost" id="reset">复位</button>
+  </div>
+</div>
+
+<div id="loading">
+  <div class="loadbox">
+    <div class="name">招租资产总图</div>
+    <div class="cap">正在加载三维模型</div>
+    <div class="track"><i id="bar"></i></div>
+    <div class="pct" id="pct">0%</div>
+  </div>
+</div>
+
+<script>
+/* 版本自愈：若服务端 build 与当前页面不一致，带缓存穿破参数重载一次，避免手机端长期停留在旧版 */
+(function () {
+  var BUILD = '15';
+  try {
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.build || String(j.build) === BUILD) return;
+        var u = new URL(location.href);
+        if (u.searchParams.get('_b') === String(j.build)) return;
+        u.searchParams.set('_b', String(j.build));
+        location.replace(u.href);
+      })
+      .catch(function () {});
+  } catch (e) {}
+})();
+</script>
+<script src="app.js?v=15"></script>
+<script src="bridge.js?v=1"></script>
+</body>
+</html>
