@@ -3529,21 +3529,16 @@ button.inv-pill.is-invested:hover { border-color: #a9bfa0; }
 .dvmap-dot.invested { background: rgba(91, 138, 85, .85); }
 .dvmap-dot.me { background: var(--primary); }
 
-/* 概况读数：加入招商状态后由 4 列改 5 列 */
-.statbar { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+/* 概况读数：4 项（房屋总数 / 建筑面积 / 占地面积 / 招商） */
 .statbar-invest b { color: #4a6f45; }
 @media (max-width: 1080px) {
-  .statbar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .statbar-item:nth-child(3) { border-right: none; }
-  .statbar-item:nth-child(4), .statbar-item:nth-child(5) { border-bottom: none; }
-}
-@media (max-width: 700px) {
   .statbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .statbar-item:nth-child(3) { border-right: 1px solid var(--border-light); }
   .statbar-item:nth-child(even) { border-right: none; }
+  .statbar-item:nth-child(odd) { border-right: 1px solid var(--border-light); }
+  .statbar-item:nth-child(1), .statbar-item:nth-child(2) { border-bottom: 1px solid var(--border-light); }
 }
 @media (max-width: 420px) {
-  /* 5 项读数在窄屏保持两列，避免拉成一长条 */
+  /* 4 项读数在窄屏保持两列，避免拉成一长条 */
   .statbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .statbar-item { padding: 11px 13px; }
   .statbar-item b { font-size: 18px; }
@@ -6058,7 +6053,7 @@ const PAGE_SIZE = 20;
  * 格式：YYMMDD-vN —— 日期 + 当日第 N 次改动，改一次就递增，
  * 线上打开页面即可确认这次发布是否真的传上去了。
  */
-const APP_VERSION = '261204-v3';
+const APP_VERSION = "261204-v5";
 
 // ========== 合约情况（表格原值：自用 / 到期 / 无租使用） ==========
 const CONTRACT_STATUS = ['自用', '到期', '无租使用', '已出租'];
@@ -6694,7 +6689,7 @@ window.addEventListener('popstate', () => OverlayHistory.handlePop());
 const PLAN_VIEW_MODE_KEY = 'dwl_plan_view_mode';   // 旧版本用它记住上次选择，现已废弃
 
 const Plan3D = {
-  SRC: 'zhaozu3d/index.html?v=16',
+  SRC: 'zhaozu3d/index.html?v=17',
   _frameReady: false,
   _wired: false,
   _mode: '2d',          // 每次进入程序都从二维底图开始（不做持久化，避免下次打开停在三维）
@@ -10933,10 +10928,6 @@ const ListPage = {
         <div class="statbar-item">
           <b>${areaSum(stats.landArea)}</b><i>㎡</i>
           <span>占地面积</span>
-        </div>
-        <div class="statbar-item statbar-status">
-          <b>${stats.intact}</b><i>/ ${stats.total}</i>
-          <span>现状完好 · 局部破损 ${stats.minor} · 结构破损 ${stats.broken}</span>
         </div>
         <div class="statbar-item statbar-invest">
           <b>${stats.invested}</b><i>/ ${stats.houseTotal}</i>
