@@ -3982,13 +3982,262 @@ body.plan3d-fs #plan-tooltip {
 .sp-foot .sp-btn-sub .sp-btn-num { background: rgba(162, 78, 42, .14); color: var(--primary, #a24e2a); }
 .sp-foot .sp-btn-sub.is-empty .sp-btn-num { display: none; }
 
+/* 全景漫游：赭红实底，与平面图/现状两个描边按钮区分开 */
+.sp-foot .sp-btn-pano {
+  background: linear-gradient(180deg, #b25a33, #984628);
+  border-color: #8d4224;
+  color: #fff6e8;
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(146, 68, 38, .28);
+}
+.sp-foot .sp-btn-pano:hover { background: linear-gradient(180deg, #bd6038, #a24e2a); color: #fff; }
+.sp-foot .sp-btn-pano .sp-btn-num { background: rgba(255, 246, 232, .22); color: #fff6e8; }
+
 /* 窄屏底栏改为两行两列，四个按钮都不挤 */
 @media (max-width: 760px) {
   .sp-foot { flex-wrap: wrap; row-gap: 8px; }
   .sp-foot .btn,
   .sp-foot .sp-btn-main,
-  .sp-foot .sp-btn-sub { flex: 1 1 calc(50% - 5px); }
+  .sp-foot .sp-btn-sub,
+  .sp-foot .sp-btn-pano { flex: 1 1 calc(50% - 5px); }
   .sp-foot .btn.readonly-hide { flex: 0 0 auto; padding: 0 16px; }
+}
+
+/* ==========================================================================
+   全景漫游（js/pano.js）—— 全屏沉浸层，本地 WebGL / 720 内嵌双模式
+   ========================================================================== */
+.pano-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10010;
+  display: flex;
+  flex-direction: column;
+  background: #14100c;
+  color: #f6efe4;
+  font-family: var(--font-serif, "Songti SC", serif);
+  animation: pano-in .22s ease-out;
+}
+@keyframes pano-in { from { opacity: 0; } to { opacity: 1; } }
+
+.pano-top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: linear-gradient(180deg, rgba(12, 8, 4, .82), rgba(12, 8, 4, 0));
+  flex: 0 0 auto;
+}
+.pano-id { display: flex; align-items: baseline; gap: 9px; min-width: 0; }
+.pano-id b {
+  font-size: 17px;
+  letter-spacing: 1px;
+  color: #fbf3e6;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .6);
+  white-space: nowrap;
+}
+.pano-scene-name {
+  font-size: 12px;
+  color: #d8c6ac;
+  padding-left: 9px;
+  border-left: 1px solid rgba(216, 198, 172, .35);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pano-tools { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.pano-tool {
+  appearance: none;
+  border: 1px solid rgba(236, 214, 180, .3);
+  background: rgba(24, 17, 11, .55);
+  color: #ecd6b4;
+  font-size: 12px;
+  line-height: 1;
+  padding: 7px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background .15s, border-color .15s, color .15s;
+  font-family: inherit;
+}
+.pano-tool:hover { background: rgba(162, 78, 42, .55); border-color: rgba(236, 214, 180, .6); color: #fff; }
+.pano-x {
+  font-size: 19px;
+  line-height: 1;
+  padding: 5px 12px 7px;
+  border-radius: 999px;
+}
+
+.pano-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background: #0d0a07;
+  touch-action: none;
+  cursor: grab;
+}
+.pano-overlay.is-drag .pano-stage { cursor: grabbing; }
+.pano-canvas { display: block; width: 100%; height: 100%; }
+.pano-overlay.is-embed .pano-canvas { display: none; }
+
+.pano-embed { position: absolute; inset: 0; display: none; background: #000; }
+.pano-overlay.is-embed .pano-embed { display: block; }
+.pano-embed iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+.pano-stage.fade-in::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #0d0a07;
+  animation: pano-fade .34s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes pano-fade { from { opacity: .92; } to { opacity: 0; } }
+
+/* 场景热点 */
+.pano-hots { position: absolute; inset: 0; pointer-events: none; }
+.pano-hot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px 5px 6px;
+  border: 1px solid rgba(255, 244, 224, .5);
+  border-radius: 999px;
+  background: rgba(20, 13, 7, .58);
+  color: #fff6e6;
+  cursor: pointer;
+  pointer-events: auto;
+  backdrop-filter: blur(3px);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, .45);
+  transition: background .15s, border-color .15s, box-shadow .15s;
+  will-change: transform;
+  font-family: inherit;
+  white-space: nowrap;
+  max-width: 44vw;
+}
+.pano-hot:hover {
+  background: rgba(162, 78, 42, .8);
+  border-color: #ffdcae;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .6);
+}
+.ph-ico { display: block; width: 22px; height: 22px; flex: 0 0 auto; }
+.ph-ico svg { width: 100%; height: 100%; display: block; }
+.ph-ico svg circle { fill: rgba(255, 246, 230, .12); stroke: #ffd9a8; stroke-width: 2; }
+.ph-ico svg path { fill: none; stroke: #ffd9a8; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pano-hot:hover .ph-ico svg circle { fill: rgba(255, 255, 255, .2); stroke: #fff; }
+.pano-hot:hover .ph-ico svg path { stroke: #fff; }
+.ph-t {
+  font-size: 12px;
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .7);
+}
+
+.pano-tip {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: rgba(246, 239, 228, .5);
+  letter-spacing: .5px;
+  pointer-events: none;
+  transition: opacity .3s;
+}
+.pano-overlay.is-drag .pano-tip { opacity: 0; }
+.pano-overlay.is-embed .pano-tip { display: none; }
+
+.pano-loading {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: #d8c6ac;
+  background: rgba(13, 10, 7, .82);
+  letter-spacing: 2px;
+}
+.pano-overlay.is-loading .pano-loading { display: flex; }
+.pano-overlay.is-embed .pano-loading { display: none; }
+
+/* 底部场景条 */
+.pano-bar {
+  position: relative;
+  z-index: 3;
+  flex: 0 0 auto;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(0deg, rgba(12, 8, 4, .9), rgba(12, 8, 4, .15));
+}
+.pano-thumbs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+.pano-thumbs::-webkit-scrollbar { display: none; }
+.pano-thumb {
+  flex: 0 0 auto;
+  width: 96px;
+  appearance: none;
+  border: 1px solid rgba(236, 214, 180, .2);
+  background: rgba(24, 17, 11, .5);
+  border-radius: 7px;
+  padding: 0 0 4px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color .15s, transform .15s, box-shadow .15s;
+  font-family: inherit;
+}
+.pano-thumb:hover { border-color: rgba(236, 214, 180, .55); }
+.pano-thumb.is-on {
+  border-color: #d2843f;
+  box-shadow: 0 0 0 1px #d2843f, 0 4px 14px rgba(0, 0, 0, .5);
+}
+.pt-img {
+  display: block;
+  width: 100%;
+  height: 56px;
+  background-size: cover;
+  background-position: center;
+  background-color: #1a130d;
+}
+.pt-name {
+  display: block;
+  font-size: 11px;
+  color: #d8c6ac;
+  text-align: center;
+  padding: 5px 4px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pano-thumb.is-on .pt-name { color: #ffd9a8; }
+
+@media (max-width: 768px) {
+  .pano-top { padding: 8px 10px; }
+  .pano-id b { font-size: 15px; }
+  .pano-scene-name { font-size: 11px; max-width: 38vw; }
+  .pano-tool { font-size: 11px; padding: 6px 9px; }
+  .pano-x { font-size: 17px; padding: 4px 10px 6px; }
+  .pano-thumb { width: 78px; }
+  .pt-img { height: 46px; }
+  .pt-name { font-size: 10px; }
+  .pano-hot { padding: 4px 9px 4px 4px; gap: 4px; }
+  .ph-ico { width: 19px; height: 19px; }
+  .ph-t { font-size: 11px; }
+  .pano-tip { font-size: 10px; bottom: 6px; }
 }
 
 </style>
@@ -6053,7 +6302,7 @@ const PAGE_SIZE = 20;
  * 格式：YYMMDD-vN —— 日期 + 当日第 N 次改动，改一次就递增，
  * 线上打开页面即可确认这次发布是否真的传上去了。
  */
-const APP_VERSION = "261204-v5";
+const APP_VERSION = "261209-v1";
 
 // ========== 合约情况（表格原值：自用 / 到期 / 无租使用） ==========
 const CONTRACT_STATUS = ['自用', '到期', '无租使用', '已出租'];
@@ -6644,6 +6893,9 @@ const OverlayHistory = {
         break;
       case 'status':
         if (typeof StatusPhotos !== 'undefined' && StatusPhotos._overlay) StatusPhotos.close();
+        break;
+      case 'pano':
+        if (typeof Pano !== 'undefined' && Pano.isOpen()) Pano.close(true);
         break;
       case 'planfs':
         if (typeof PlanSection !== 'undefined' && document.getElementById('plan-fullscreen')) PlanSection.closeFullscreen();
@@ -9653,6 +9905,13 @@ const DetailPanel = {
     StatusPhotos.open(this.currentId);
   },
 
+  /** 全景漫游（仅 7 栋有采集数据的房子可用） */
+  openPano() {
+    if (!this.currentId) return;
+    if (typeof Pano === 'undefined') { Utils.toast('全景模块未加载', 'error'); return; }
+    Pano.open(this.currentId);
+  },
+
   /** 选择并设置房屋外观图（详情页顶部大图 / 列表缩略图 / 底图悬停卡共用一张） */
   pickExterior() {
     if (!this.currentId || READONLY) return;
@@ -9839,9 +10098,11 @@ const DetailPanel = {
 
     const planCount = (house.current_status_plan || []).filter(u => u && String(u).trim()).length;
     const photoCount = (house.current_status_photos || []).filter(u => u && String(u).trim()).length;
+    const panoScenes = (typeof Pano !== 'undefined' && Pano.has(house.house_id)) ? Pano.scenesOf(house.house_id) : [];
     foot.innerHTML = `
       <button class="btn sp-btn-main${planCount ? '' : ' is-empty'}" onclick="DetailPanel.openPlan()">查看平面图${planCount ? `<span class="sp-btn-num">${planCount}</span>` : ''}</button>
       <button class="btn sp-btn-sub${photoCount ? '' : ' is-empty'}" onclick="DetailPanel.openStatus()">查看房屋现状${photoCount ? `<span class="sp-btn-num">${photoCount}</span>` : ''}</button>
+      ${panoScenes.length ? `<button class="btn sp-btn-pano" onclick="DetailPanel.openPano()">全景漫游<span class="sp-btn-num">${panoScenes.length}</span></button>` : ''}
       <button class="btn" onclick="DetailPanel.locate()">在底图中定位</button>
       <button class="btn readonly-hide" onclick="DetailPage.editHouseInfo()">编辑</button>
     `;
@@ -10663,6 +10924,832 @@ document.addEventListener('keydown', (e) => {
 
 </script>
   <script>
+/* 全景漫游场景数据 —— 采集自 720 云作品「客家山寨丁屋岭测绘」(2eajegmauk0)
+   自动生成，勿手改。重新采集：_tmp/gen_pano_map.cjs
+   hot 条目 = [水平角 ath, 垂直角 atv, 目标场景 id, 箭头类型, 标题]  */
+const PANO_MAP = {
+  tour: { id: '2eajegmauk0', origin: 'https://www.720yun.com/vr/2eajegmauk0' },
+  houses: {
+    H001: {
+      name: '迎仙阁', cat: 2,
+      scenes: [
+        { id: 35145420, name: '迎仙阁外', dir: 'H001/35145420', fov: 95, h: 0, v: 0,
+          hot: [
+          [-87.88, 24.64, 35145384, 'qianjin', '迎仙阁一楼'],
+          [-9.01, 7.05, 35145386, 'zuozhuan', '迎仙阁负一楼卫生间'],
+        ] },
+        { id: 35145384, name: '迎仙阁一楼', dir: 'H001/35145384', fov: 95, h: 0, v: 0,
+          hot: [
+          [-3.11, 13.19, 35145421, 'zuozhuan', '迎仙阁一楼走廊'],
+          [-100.64, 7.7, 35145389, 'qianjin', '迎仙阁二楼'],
+          [88.9, 28.74, 35145420, 'qianjin', '迎仙阁外'],
+        ] },
+        { id: 35145386, name: '迎仙阁负一楼卫生间', dir: 'H001/35145386', fov: 95, h: 0, v: 0,
+          hot: [
+          [-64.23, -9.88, 35145420, 'qianjin', '迎仙阁外'],
+        ] },
+        { id: 35145389, name: '迎仙阁二楼', dir: 'H001/35145389', fov: 95, h: 0, v: 0,
+          hot: [
+          [170.95, 27.21, 35145416, 'zuozhuan', '迎仙阁二楼观景台'],
+          [104.22, 40.81, 35145384, 'qianjin', '迎仙阁一楼'],
+        ] },
+        { id: 35145416, name: '迎仙阁二楼观景台', dir: 'H001/35145416', fov: 95, h: 0, v: 0,
+          hot: [
+          [53.52, 14.03, 35145417, 'zuozhuan', '迎仙阁二楼走廊'],
+          [-44.05, 16.83, 35145389, 'qianjin', '迎仙阁二楼'],
+        ] },
+        { id: 35145417, name: '迎仙阁二楼走廊', dir: 'H001/35145417', fov: 95, h: 0, v: 0,
+          hot: [
+          [-99.74, 6.75, 35145417, 'youzhuan', '迎仙阁二楼走廊'],
+        ] },
+        { id: 35145421, name: '迎仙阁一楼走廊', dir: 'H001/35145421', fov: 95, h: 0, v: 0,
+          hot: [
+          [108.67, 13.19, 35145386, 'zuozhuan', '迎仙阁负一楼卫生间'],
+          [-179.71, 24.98, 35145384, 'youzhuan', '迎仙阁一楼'],
+        ] }
+      ],
+    },
+    H003: {
+      name: '山寨人家', cat: 3,
+      scenes: [
+        { id: 35145422, name: '大厅', dir: 'H003/35145422', fov: 95, h: 0, v: 0,
+          hot: [
+          [83.27, 12.8, 35145428, 'qianjin', '前院'],
+          [-154.16, 14.34, 35145430, 'qianjin', '西门'],
+          [-35.43, 9.63, 35145423, 'qianjin', '东门'],
+        ] },
+        { id: 35145423, name: '东门', dir: 'H003/35145423', fov: 95, h: 0, v: 0,
+          hot: [
+          [147.36, 11.26, 35145428, 'qianjin', '前院'],
+          [-108.11, 9.78, 35145422, 'qianjin', '大厅'],
+        ] },
+        { id: 35145424, name: '二楼房间', dir: 'H003/35145424', fov: 95, h: 0, v: 0,
+          hot: [
+          [163.64, 15.87, 35145428, 'zuozhuan', '前院'],
+          [-175.32, 17.28, 35145427, 'youzhuan', '前门'],
+          [8.66, 26.64, 35145425, 'qianjin', '二楼走廊'],
+        ] },
+        { id: 35145425, name: '二楼走廊', dir: 'H003/35145425', fov: 95, h: 0, v: 0,
+          hot: [
+          [169.05, 11.15, 35145424, 'zuozhuan', '二楼房间'],
+          [171.92, 2.56, 35145428, 'zuozhuan', '前院'],
+        ] },
+        { id: 35145426, name: '门口', dir: 'H003/35145426', fov: 95, h: 0, v: 0,
+          hot: [
+          [166.78, 4.4, 35145425, 'zuozhuan', '二楼走廊'],
+          [-161.87, -3.14, 35145427, 'zuozhuan', '前门'],
+        ] },
+        { id: 35145427, name: '前门', dir: 'H003/35145427', fov: 95, h: 0, v: 0,
+          hot: [
+          [-5.54, 4.26, 35145428, 'qianjin', '前院'],
+          [-59.14, 7.82, 35145426, 'youzhuan', '门口'],
+        ] },
+        { id: 35145428, name: '前院', dir: 'H003/35145428', fov: 95, h: 0, v: 0,
+          hot: [
+          [8.67, 4.53, 35145427, 'qianjin', '前门'],
+          [-105.84, 1.56, 35145422, 'qianjin', '大厅'],
+          [24.94, 13.96, 35145424, 'youzhuan', '二楼房间'],
+        ] },
+        { id: 35145430, name: '西门', dir: 'H003/35145430', fov: 95, h: 0, v: 0,
+          hot: [
+          [90.51, 24.34, 35145422, 'qianjin', '大厅'],
+        ] }
+      ],
+    },
+    H006: {
+      name: '临飘楼', cat: 4,
+      scenes: [
+        { id: 35145402, name: '后厅', dir: 'H006/35145402', fov: 95, h: 0, v: 0,
+          hot: [
+          [10.37, 16.1, 35145429, 'qianjin', '厨房'],
+          [-44.64, 15.17, 35145414, 'qianjin', '大厅'],
+        ] },
+        { id: 35145406, name: '后门', dir: 'H006/35145406', fov: 95, h: 0, v: 0,
+          hot: [
+          [1.21, 10.3, 35145402, 'qianjin', '后厅'],
+          [-76.39, 14.77, 35145410, 'youzhuan', '观景台'],
+        ] },
+        { id: 35145410, name: '观景台', dir: 'H006/35145410', fov: 95, h: 0, v: 0,
+          hot: [
+          [24.93, 5.11, 35145414, 'youzhuan', '大厅'],
+          [151.71, 16.95, 35145406, 'zuozhuan', '后门'],
+        ] },
+        { id: 35145414, name: '大厅', dir: 'H006/35145414', fov: 95, h: 0, v: 0,
+          hot: [
+          [115.23, 1.76, 35145402, 'qianjin', '后厅'],
+          [-95.28, 18.84, 35145410, 'zuozhuan', '观景台'],
+        ] },
+        { id: 35145429, name: '厨房', dir: 'H006/35145429', fov: 95, h: 0, v: 0,
+          hot: [
+          [-32.59, 12.15, 35145402, 'qianjin', '后厅'],
+        ] }
+      ],
+    },
+    H007: {
+      name: '水养房', cat: 5,
+      scenes: [
+        { id: 35145407, name: '房间', dir: 'H007/35145407', fov: 95, h: 0, v: 0,
+          hot: [
+          [-84.53, 14.82, 35145409, 'zuozhuan', '大厅'],
+        ] },
+        { id: 35145409, name: '大厅', dir: 'H007/35145409', fov: 95, h: 0, v: 0,
+          hot: [
+          [148.88, 18.85, 35145407, 'qianjin', '房间'],
+          [-58.5, -0.62, 35145413, 'qianjin', '厨房'],
+        ] },
+        { id: 35145413, name: '厨房', dir: 'H007/35145413', fov: 95, h: 0, v: 0,
+          hot: [
+          [40.43, 34.73, 35145409, 'qianjin', '大厅'],
+        ] }
+      ],
+    },
+    H009: {
+      name: '三窟阁', cat: 6,
+      scenes: [
+        { id: 35145397, name: '外面', dir: 'H009/35145397', fov: 95, h: 0, v: 0,
+          hot: [
+          [-21.12, 4.73, 35145400, 'qianjin', '里面'],
+          [60.7, -1.24, 35145404, 'zuozhuan', '二楼'],
+        ] },
+        { id: 35145400, name: '里面', dir: 'H009/35145400', fov: 95, h: 0, v: 0,
+          hot: [
+          [81.39, 15.4, 35145397, 'qianjin', '外面'],
+        ] },
+        { id: 35145404, name: '二楼', dir: 'H009/35145404', fov: 95, h: 0, v: 0,
+          hot: [
+          [-156.98, 8.06, 35145408, 'qianjin', '厨房'],
+          [-4.11, 8.15, 35145397, 'youzhuan', '外面'],
+        ] },
+        { id: 35145408, name: '厨房', dir: 'H009/35145408', fov: 95, h: 0, v: 0,
+          hot: [
+          [129.06, 8.3, 35145412, 'qianjin', '仓库'],
+          [78.55, -1.5, 35145404, 'youzhuan', '二楼'],
+        ] },
+        { id: 35145412, name: '仓库', dir: 'H009/35145412', fov: 95, h: 0, v: 0,
+          hot: [
+          [119.21, 34, 35145408, 'zuozhuan', '厨房'],
+        ] }
+      ],
+    },
+    H014: {
+      name: '山房水寨', cat: 7,
+      scenes: [
+        { id: 35145390, name: '长亭', dir: 'H014/35145390', fov: 95, h: 0, v: 0,
+          hot: [
+          [-18.83, 8.14, 35145395, 'zuozhuan', '观景台'],
+        ] },
+        { id: 35145391, name: '咖啡厅走廊', dir: 'H014/35145391', fov: 95, h: 0, v: 0,
+          hot: [
+          [85.64, 17.79, 35145401, 'zuozhuan', '大厅'],
+          [179.83, 10.02, 35145392, 'qianjin', '咖啡厅'],
+        ] },
+        { id: 35145392, name: '咖啡厅', dir: 'H014/35145392', fov: 95, h: 0, v: 0,
+          hot: [
+          [-174.46, 17.56, 35145391, 'qianjin', '咖啡厅走廊'],
+          [-62.79, 12.27, 35145393, 'zuozhuan', '后门'],
+        ] },
+        { id: 35145393, name: '后门', dir: 'H014/35145393', fov: 95, h: 0, v: 0,
+          hot: [
+          [-80.16, 4.29, 35145405, 'zuozhuan', '侧门走廊'],
+          [90.04, 3.81, 35145392, 'youzhuan', '咖啡厅'],
+          [81.22, 9.13, 35145395, 'qianjin', '观景台'],
+          [-118.57, 2.2, 35145401, 'qianjin', '大厅'],
+        ] },
+        { id: 35145395, name: '观景台', dir: 'H014/35145395', fov: 95, h: 0, v: 0,
+          hot: [
+          [124.27, 9.48, 35145390, 'youzhuan', '长亭'],
+          [0.77, 1.81, 35145392, 'zuozhuan', '咖啡厅'],
+          [8.87, 6.03, 35145393, 'qianjin', '后门'],
+        ] },
+        { id: 35145399, name: '大厅二楼', dir: 'H014/35145399', fov: 95, h: 0, v: 0,
+          hot: [
+          [-31.59, 22.25, 35145401, 'youzhuan', '大厅'],
+        ] },
+        { id: 35145401, name: '大厅', dir: 'H014/35145401', fov: 95, h: 0, v: 0,
+          hot: [
+          [-164.98, 10.86, 35145399, 'qianjin', '大厅二楼'],
+          [-64.27, 12.42, 35145391, 'qianjin', '咖啡厅走廊'],
+        ] },
+        { id: 35145405, name: '侧门走廊', dir: 'H014/35145405', fov: 95, h: 0, v: 0,
+          hot: [
+          [-98.52, 11.37, 35145393, 'youzhuan', '后门'],
+          [1.24, 0.01, 35145401, 'qianjin', '大厅'],
+        ] },
+        { id: 35167050, name: '女厕', dir: 'H014/35167050', fov: 95, h: 0, v: 0,
+          hot: [
+          [-19.3, 29, 35145390, 'youzhuan', '长亭'],
+          [-75.54, 5.21, 35167051, 'qianjin', '男厕'],
+        ] },
+        { id: 35167051, name: '男厕', dir: 'H014/35167051', fov: 95, h: 0, v: 0,
+          hot: [
+          [-3.42, 3.12, 35145390, 'qianjin', '长亭'],
+          [10.72, 4.63, 35167050, 'youzhuan', '女厕'],
+        ] }
+      ],
+    },
+    H041: {
+      name: '仰和烤房', cat: 8,
+      scenes: [
+        { id: 35145394, name: '前院', dir: 'H041/35145394', fov: 129, h: 43.63, v: 12.62,
+          hot: [
+          [37.47, -1.94, 35145396, 'qianjin', '二楼走廊'],
+        ] },
+        { id: 35145396, name: '二楼走廊', dir: 'H041/35145396', fov: 95, h: 0, v: 0,
+          hot: [
+          [-90.09, 42.07, 35145403, 'qianjin', '二楼大厅'],
+          [-29.43, 46.57, 35145394, 'zuozhuan', '前院'],
+        ] },
+        { id: 35145398, name: '二楼观景台', dir: 'H041/35145398', fov: 95, h: 0, v: 0,
+          hot: [
+          [-26.58, 36.04, 35145403, 'qianjin', '二楼大厅'],
+        ] },
+        { id: 35145403, name: '二楼大厅', dir: 'H041/35145403', fov: 95, h: 0, v: 0,
+          hot: [
+          [-60.64, 36.14, 35145398, 'zuozhuan', '二楼观景台'],
+          [48.95, 34.19, 35145396, 'qianjin', '二楼走廊'],
+        ] }
+      ],
+    }
+  },
+};
+window.PANO_MAP = PANO_MAP;
+
+</script>
+  <script>
+/**
+ * 全景漫游 —— 双模式
+ *   local  ：自建 WebGL 立方体全景（贴图在 images/pano/），无第三方水印，UI 与台账统一
+ *   embed  ：内嵌 720 云原作品 iframe（保留原作品热点动画，但带 720 平台水印）
+ *
+ * 数据源：js/pano-map.js → PANO_MAP { tour, houses: { H001: {name, scenes:[{id,name,dir,fov,h,v,hot}]} } }
+ * 贴图：images/pano/{house_id}/{scene_id}/{f,b,l,r,u,d}.webp（1024²）
+ */
+(function () {
+  'use strict';
+  const MAP = window.PANO_MAP;
+  if (!MAP) return;
+
+  const IMG_BASE = 'images/pano/';
+  const IMG_VER = '20261209d';   // 贴图版本：换了图就改这个，避免浏览器吃旧缓存
+  const LS_MODE = 'dwl_pano_mode';
+  const Z = 10010;
+
+  // GL cube face 顺序：+X, -X, +Y, -Y, +Z, -Z
+  // 相机默认朝 -Z：f=正前 → -Z；r=右 → +X；b=后 → +Z；l=左 → -X；u=上 → +Y；d=下 → -Y
+  const GL_ORDER = ['r', 'l', 'u', 'd', 'b', 'f'];
+
+  const VS = [
+    'attribute vec3 aPos;',
+    'uniform mat4 uProj;',
+    'uniform mat3 uRot;',
+    'varying vec3 vDir;',
+    'void main(){',
+    '  vDir = aPos;',
+    '  gl_Position = uProj * vec4(uRot * aPos, 1.0);',
+    '}',
+  ].join('\n');
+
+  const FS = [
+    'precision mediump float;',
+    'uniform samplerCube uCube;',
+    'varying vec3 vDir;',
+    'void main(){',
+    '  gl_FragColor = textureCube(uCube, normalize(vDir));',
+    '}',
+  ].join('\n');
+
+  const CUBE = new Float32Array([
+    // +X
+    1, -1, -1, 1, -1, 1, 1, 1, 1, 1, -1, -1, 1, 1, 1, 1, 1, -1,
+    // -X
+    -1, -1, 1, -1, -1, -1, -1, 1, -1, -1, -1, 1, -1, 1, -1, -1, 1, 1,
+    // +Y
+    -1, 1, 1, 1, 1, 1, 1, 1, -1, -1, 1, 1, 1, 1, -1, -1, 1, -1,
+    // -Y
+    -1, -1, -1, 1, -1, -1, 1, -1, 1, -1, -1, -1, 1, -1, 1, -1, -1, 1,
+    // +Z
+    1, -1, 1, -1, -1, 1, -1, 1, 1, 1, -1, 1, -1, 1, 1, 1, 1, 1,
+    // -Z
+    -1, -1, -1, 1, -1, -1, 1, 1, -1, -1, -1, -1, 1, 1, -1, -1, 1, -1,
+  ]);
+
+  const D2R = Math.PI / 180;
+
+  function perspective(fovyDeg, aspect, near, far) {
+    const fy = 1 / Math.tan((fovyDeg * D2R) / 2);
+    const nf = 1 / (near - far);
+    return new Float32Array([
+      fy / aspect, 0, 0, 0,
+      0, fy, 0, 0,
+      0, 0, (far + near) * nf, -1,
+      0, 0, 2 * far * near * nf, 0,
+    ]);
+  }
+
+  /** world → camera 的 mat3（列主序），yaw 右正、pitch 上正 */
+  function rotMat(yaw, pitch) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const fx = sy * cp, fy = sp, fz = -cy * cp;
+    const rx = cy, ry = 0, rz = sy;
+    const ux = -sy * sp, uy = cp, uz = cy * sp;
+    return new Float32Array([
+      rx, ux, -fx,
+      ry, uy, -fy,
+      rz, uz, -fz,
+    ]);
+  }
+
+  const ICON = {
+    qianjin: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><path d="M24 34V16M16 23l8-8 8 8"/></svg>',
+    zuozhuan: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><path d="M34 24H16M23 16l-8 8 8 8"/></svg>',
+    youzhuan: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><path d="M14 24h18M25 16l8 8-8 8"/></svg>',
+  };
+
+  const Pano = {
+    _dom: null,
+    _gl: null,
+    _prog: null,
+    _tex: null,
+    _uniforms: {},
+    _houseId: null,
+    _scene: null,
+    _mode: 'local',
+    _yaw: 0,
+    _pitch: 0,
+    _fov: 95,
+    _raf: 0,
+    _dirty: false,
+    _token: 0,
+    _hovers: [],
+    _drag: null,
+    _vel: { x: 0, y: 0 },
+    _histTag: 'pano',
+
+    /* ---------- 对外 ---------- */
+
+    has(houseId) {
+      return !!(MAP.houses && MAP.houses[houseId]);
+    },
+
+    scenesOf(houseId) {
+      const h = MAP.houses && MAP.houses[houseId];
+      return h ? h.scenes : [];
+    },
+
+    isOpen() {
+      return !!this._dom;
+    },
+
+    open(houseId, sceneId) {
+      const h = MAP.houses && MAP.houses[houseId];
+      if (!h) return;
+      if (this._dom) this.close(true);
+
+      this._houseId = houseId;
+      this._mode = localStorage.getItem(LS_MODE) === 'embed' ? 'embed' : 'local';
+      this._buildDom(h);
+      const scene = h.scenes.find(s => s.id === sceneId) || h.scenes[0];
+      this._goScene(scene, 0);
+      if (typeof OverlayHistory !== 'undefined') OverlayHistory.push('pano');
+    },
+
+    close(keepHistory) {
+      if (this._raf) { cancelAnimationFrame(this._raf); this._raf = 0; }
+      if (this._ac) { this._ac.abort(); this._ac = null; }
+      if (this._dom) {
+        this._dom.remove();
+        this._dom = null;
+      }
+      // 主动丢弃 GL 上下文：反复开关不会累积到浏览器的 WebGL 上下文上限
+      if (this._gl) {
+        try {
+          const ext = this._gl.getExtension('WEBGL_lose_context');
+          if (ext) ext.loseContext();
+        } catch (e) {}
+      }
+      this._gl = null;
+      this._prog = null;
+      this._tex = null;
+      this._hovers = [];
+      this._drag = null;
+      this._houseId = null;
+      this._scene = null;
+      if (!keepHistory && typeof OverlayHistory !== 'undefined') OverlayHistory.drop('pano');
+    },
+
+    requestClose() {
+      if (typeof OverlayHistory !== 'undefined') OverlayHistory.requestClose('pano', () => this.close(true));
+      else this.close();
+    },
+
+    /* ---------- DOM ---------- */
+
+    _buildDom(h) {
+      const wrap = document.createElement('div');
+      wrap.className = 'pano-overlay';
+      wrap.id = 'pano-overlay';
+      wrap.style.zIndex = String(Z);
+      wrap.innerHTML = `
+        <div class="pano-top">
+          <div class="pano-id">
+            <b>${Utils.esc(h.name)}</b>
+            <span class="pano-scene-name" id="pano-scene-name"></span>
+          </div>
+          <div class="pano-tools">
+            <button class="pano-tool" id="pano-mode-btn" title="切换播放内核"></button>
+            <a class="pano-tool" id="pano-origin" target="_blank" rel="noopener" title="在 720 云打开原作品">720 原作品</a>
+            <button class="pano-tool pano-x" id="pano-close" title="关闭">×</button>
+          </div>
+        </div>
+        <div class="pano-stage" id="pano-stage">
+          <canvas class="pano-canvas" id="pano-canvas"></canvas>
+          <div class="pano-hots" id="pano-hots"></div>
+          <div class="pano-embed" id="pano-embed"></div>
+          <div class="pano-tip">拖动查看四周 · 滚轮/双指缩放</div>
+          <div class="pano-loading" id="pano-loading">加载中…</div>
+        </div>
+        <div class="pano-bar">
+          <div class="pano-thumbs" id="pano-thumbs"></div>
+        </div>`;
+      document.body.appendChild(wrap);
+      this._dom = wrap;
+
+      wrap.querySelector('#pano-close').onclick = () => this.requestClose();
+      wrap.querySelector('#pano-mode-btn').onclick = () => {
+        this._mode = this._mode === 'local' ? 'embed' : 'local';
+        localStorage.setItem(LS_MODE, this._mode);
+        this._syncMode();
+        this._goScene(this._scene, 0);
+      };
+      wrap.querySelector('#pano-origin').href = MAP.tour.origin + '?s=' + (this._scene ? this._scene.id : '');
+
+      this._syncMode();
+      this._bindInputs();
+      this._renderThumbs(h);
+    },
+
+    _syncMode() {
+      if (!this._dom) return;
+      const local = this._mode === 'local';
+      this._dom.classList.toggle('is-embed', !local);
+      const btn = this._dom.querySelector('#pano-mode-btn');
+      btn.textContent = local ? '本地版' : '720 版';
+      btn.title = local ? '当前为本地播放器，点击切到 720 云版本' : '当前为 720 云内嵌，点击切回本地版';
+      if (!local) {
+        // 内嵌模式不再需要 canvas 绘制
+        if (this._raf) { cancelAnimationFrame(this._raf); this._raf = 0; }
+      }
+    },
+
+    _renderThumbs(h) {
+      const box = this._dom.querySelector('#pano-thumbs');
+      box.innerHTML = h.scenes.map((s, i) => `
+        <button class="pano-thumb" data-sid="${s.id}">
+          <span class="pt-img" style="background-image:url('${IMG_BASE}${s.dir}/thumb.webp?v=${IMG_VER}')"></span>
+          <span class="pt-name">${Utils.esc(s.name)}</span>
+        </button>`).join('');
+      box.querySelectorAll('.pano-thumb').forEach(el => {
+        el.onclick = () => {
+          const s = h.scenes.find(x => String(x.id) === el.dataset.sid);
+          if (s) this._goScene(s, 1);
+        };
+      });
+    },
+
+    /* ---------- 场景 ---------- */
+
+    _goScene(scene, dir) {
+      if (!scene) return;
+      const prev = this._scene;
+      this._scene = scene;
+      this._yaw = (scene.h || 0) * D2R;
+      this._pitch = (scene.v || 0) * D2R;
+      this._fov = scene.fov || 95;
+      this._vel = { x: 0, y: 0 };
+
+      this._dom.querySelector('#pano-scene-name').textContent = scene.name;
+      this._dom.querySelector('#pano-origin').href = MAP.tour.origin + '?s=' + scene.id;
+      this._dom.querySelectorAll('.pano-thumb').forEach(el => {
+        el.classList.toggle('is-on', String(el.dataset.sid) === String(scene.id));
+      });
+      const on = this._dom.querySelector('.pano-thumb.is-on');
+      if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+
+      const stage = this._dom.querySelector('#pano-stage');
+      if (prev && dir) {
+        stage.classList.remove('fade-in');
+        void stage.offsetWidth;
+        stage.classList.add('fade-in');
+      }
+
+      if (this._mode === 'embed') this._loadEmbed(scene);
+      else this._loadLocal(scene);
+    },
+
+    _loadEmbed(scene) {
+      const box = this._dom.querySelector('#pano-embed');
+      const src = MAP.tour.origin + '?s=' + scene.id;
+      if (box.dataset.sid !== String(scene.id)) {
+        box.dataset.sid = scene.id;
+        box.innerHTML = `<iframe src="${src}" allowfullscreen="true"
+          allow="autoplay; fullscreen; xr-spatial-tracking" frameborder="0"></iframe>`;
+      }
+      this._dom.classList.remove('is-loading');
+      this._renderHots([]);
+    },
+
+    _loadLocal(scene) {
+      const token = ++this._token;
+      this._dom.classList.add('is-loading');
+      this._renderHots([]);
+      this._ensureGL().then(() => {
+        if (token !== this._token) return;
+        return this._loadTextures(scene);
+      }).then(() => {
+        if (token !== this._token) return;
+        this._dom.classList.remove('is-loading');
+        this._renderHots(scene.hot || []);
+        this._startLoop();
+      }).catch(err => {
+        if (token !== this._token) return;
+        console.warn('[pano] load fail', err);
+        const ld = this._dom && this._dom.querySelector('#pano-loading');
+        if (ld) ld.textContent = '贴图加载失败，可切换到 720 版查看';
+        this._dom.classList.remove('is-loading');
+        this._dom.classList.add('is-error');
+      });
+    },
+
+    /* ---------- WebGL ---------- */
+
+    _ensureGL() {
+      if (this._gl) return Promise.resolve(this._gl);
+      return new Promise((resolve, reject) => {
+        const cv = this._dom.querySelector('#pano-canvas');
+        const gl = cv.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: false });
+        if (!gl) return reject(new Error('no webgl'));
+
+        const sh = (type, src) => {
+          const s = gl.createShader(type);
+          gl.shaderSource(s, src);
+          gl.compileShader(s);
+          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+          return s;
+        };
+        const prog = gl.createProgram();
+        gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
+        gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return reject(new Error(gl.getProgramInfoLog(prog)));
+        gl.useProgram(prog);
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, CUBE, gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(prog, 'aPos');
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0);
+
+        this._gl = gl;
+        this._prog = prog;
+        this._uniforms = {
+          uProj: gl.getUniformLocation(prog, 'uProj'),
+          uRot: gl.getUniformLocation(prog, 'uRot'),
+          uCube: gl.getUniformLocation(prog, 'uCube'),
+        };
+        this._buf = buf;
+        resolve(gl);
+      });
+    },
+
+    _loadTextures(scene) {
+      const gl = this._gl;
+      const load = src => new Promise((res, rej) => {
+        const im = new Image();
+        im.onload = () => res(im);
+        im.onerror = () => rej(new Error(src));
+        im.src = src;
+      });
+      const urls = GL_ORDER.map(f => `${IMG_BASE}${scene.dir}/${f}.webp?v=${IMG_VER}`);
+      return Promise.all(urls.map(load)).then(imgs => {
+        if (this._tex) gl.deleteTexture(this._tex);
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_CUBE_MAP, tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        imgs.forEach((im, i) => {
+          gl.texImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+        });
+        gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
+        this._tex = tex;
+      });
+    },
+
+    _startLoop() {
+      if (this._raf) return;
+      const step = () => {
+        this._raf = requestAnimationFrame(step);
+        this._tick();
+        if (this._dirty) {
+          this._draw();
+          this._dirty = false;
+        }
+      };
+      this._dirty = true;
+      this._raf = requestAnimationFrame(step);
+    },
+
+    _tick() {
+      // 惯性 + 惯性衰减
+      if (!this._drag && (Math.abs(this._vel.x) > 1e-5 || Math.abs(this._vel.y) > 1e-5)) {
+        this._yaw += this._vel.x;
+        this._pitch += this._vel.y;
+        this._vel.x *= 0.92;
+        this._vel.y *= 0.92;
+        this._clampPitch();
+        this._dirty = true;
+      }
+      if (this._dirty) this._placeHots();
+    },
+
+    _clampPitch() {
+      const lim = 88 * D2R;
+      if (this._pitch > lim) this._pitch = lim;
+      if (this._pitch < -lim) this._pitch = -lim;
+      // yaw 归一到 -PI..PI
+      while (this._yaw > Math.PI) this._yaw -= Math.PI * 2;
+      while (this._yaw < -Math.PI) this._yaw += Math.PI * 2;
+    },
+
+    _draw() {
+      const gl = this._gl;
+      if (!gl || !this._tex) return;
+      const cv = this._dom.querySelector('#pano-canvas');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = cv.clientWidth, h = cv.clientHeight;
+      if (!w || !h) return;
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+        cv.width = Math.round(w * dpr);
+        cv.height = Math.round(h * dpr);
+      }
+      gl.viewport(0, 0, cv.width, cv.height);
+      gl.clearColor(0.06, 0.05, 0.04, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(this._prog);
+      gl.uniformMatrix4fv(this._uniforms.uProj, false, perspective(this._fov, w / h, 0.05, 10));
+      gl.uniformMatrix3fv(this._uniforms.uRot, false, rotMat(this._yaw, this._pitch));
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_CUBE_MAP, this._tex);
+      gl.uniform1i(this._uniforms.uCube, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 36);
+    },
+
+    /* ---------- 热点 ---------- */
+
+    _renderHots(hots) {
+      const box = this._dom.querySelector('#pano-hots');
+      box.innerHTML = '';
+      this._hovers = [];
+      if (!hots.length) return;
+      hots.forEach(hot => {
+        const [ath, atv, to, kind, title] = hot;
+        const el = document.createElement('button');
+        el.className = 'pano-hot pano-hot-' + (kind || 'qianjin');
+        el.innerHTML = `<i class="ph-ico">${ICON[kind] || ICON.qianjin}</i><span class="ph-t">${Utils.esc(title || '')}</span>`;
+        el.onclick = ev => {
+          ev.stopPropagation();
+          const s = MAP.houses[this._houseId].scenes.find(x => x.id === to);
+          if (s) this._goScene(s, 1);
+        };
+        box.appendChild(el);
+        this._hovers.push({ el, ath, atv });
+      });
+      this._placeHots();
+    },
+
+    _placeHots() {
+      if (!this._hovers.length || this._mode !== 'local') return;
+      const stage = this._dom.querySelector('#pano-stage');
+      const W = stage.clientWidth, H = stage.clientHeight;
+      const aspect = W / H;
+      const focal = 1 / Math.tan((this._fov * D2R) / 2);
+      const cy = Math.cos(this._yaw), sy = Math.sin(this._yaw);
+      const cp = Math.cos(this._pitch), sp = Math.sin(this._pitch);
+      const fx = sy * cp, fy = sp, fz = -cy * cp;
+      const rx = cy, rz = sy;
+      const ux = -sy * sp, uy = cp, uz = cy * sp;
+      this._hovers.forEach(({ el, ath, atv }) => {
+        const a = ath * D2R, b = atv * D2R;
+        const x = Math.sin(a) * Math.cos(b), y = Math.sin(b), z = -Math.cos(a) * Math.cos(b);
+        const cxx = rx * x + 0 * y + rz * z;
+        const cyy = ux * x + uy * y + uz * z;
+        const czz = -(fx * x + fy * y + fz * z);
+        if (czz >= -0.02) {
+          el.style.display = 'none';
+          return;
+        }
+        const ndcX = ((cxx / -czz) * focal) / aspect;
+        const ndcY = (cyy / -czz) * focal;
+        const sx = (ndcX * 0.5 + 0.5) * W;
+        const syy = (1 - (ndcY * 0.5 + 0.5)) * H;
+        const off = Math.abs(ndcX) > 2.6 || Math.abs(ndcY) > 2.6;
+        if (off) {
+          el.style.display = 'none';
+          return;
+        }
+        el.style.display = '';
+        el.style.transform = `translate(-50%,-50%) translate(${sx.toFixed(1)}px, ${syy.toFixed(1)}px)`;
+        const scale = Math.max(0.55, Math.min(1, 0.85 / Math.max(Math.abs(ndcX), Math.abs(ndcY), 0.35)));
+        el.style.opacity = String(Math.min(1, Math.max(0.35, scale)));
+      });
+    },
+
+    /* ---------- 交互 ---------- */
+
+    _bindInputs() {
+      const stage = this._dom.querySelector('#pano-stage');
+      const cv = this._dom.querySelector('#pano-canvas');
+      let last = null;
+      let pinch = 0;
+      // 每次打开重新建一个 AbortController，关闭时统一解绑，避免监听器累积
+      this._ac = new AbortController();
+      const sig = { signal: this._ac.signal };
+
+      const onDown = e => {
+        if (this._mode === 'embed') return;
+        if (e.target.closest('.pano-hot')) return;
+        cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
+        last = { x: e.clientX, y: e.clientY, t: performance.now() };
+        this._drag = last;
+        this._vel = { x: 0, y: 0 };
+        this._dom.classList.add('is-drag');
+      };
+      const onMove = e => {
+        if (!last || this._mode === 'embed') return;
+        const dx = e.clientX - last.x;
+        const dy = e.clientY - last.y;
+        const k = (this._fov / 90) * 0.0032;
+        this._yaw -= dx * k;
+        this._pitch += dy * k;
+        this._clampPitch();
+        const now = performance.now();
+        const dt = Math.max(16, now - last.t);
+        this._vel = { x: (-dx * k) * (16 / dt), y: (dy * k) * (16 / dt) };
+        last = { x: e.clientX, y: e.clientY, t: now };
+        this._dirty = true;
+      };
+      const onUp = () => {
+        last = null;
+        this._drag = null;
+        this._dom && this._dom.classList.remove('is-drag');
+      };
+
+      cv.addEventListener('pointerdown', onDown, sig);
+      window.addEventListener('pointermove', onMove, sig);
+      window.addEventListener('pointerup', onUp, sig);
+      window.addEventListener('pointercancel', onUp, sig);
+
+      stage.addEventListener('wheel', e => {
+        if (this._mode === 'embed') return;
+        e.preventDefault();
+        this._setFov(this._fov + (e.deltaY > 0 ? 4 : -4));
+      }, { passive: false, signal: this._ac.signal });
+
+      // 双指缩放
+      const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+      stage.addEventListener('touchstart', e => {
+        if (this._mode === 'embed') return;
+        if (e.touches.length === 2) { pinch = dist(e.touches); last = null; this._drag = null; }
+      }, { passive: true, signal: this._ac.signal });
+      stage.addEventListener('touchmove', e => {
+        if (this._mode === 'embed' || e.touches.length !== 2 || !pinch) return;
+        const d = dist(e.touches);
+        this._setFov(this._fov * (pinch / Math.max(1, d)));
+        pinch = d;
+      }, { passive: true, signal: this._ac.signal });
+      stage.addEventListener('touchend', () => { pinch = 0; }, { passive: true, signal: this._ac.signal });
+
+      const keyHandler = e => { if (e.key === 'Escape') this.requestClose(); };
+      document.addEventListener('keydown', keyHandler, sig);
+
+      window.addEventListener('resize', () => { this._dirty = true; }, sig);
+    },
+
+    _setFov(v) {
+      this._fov = Math.max(45, Math.min(115, v));
+      this._dirty = true;
+    },
+  };
+
+  window.Pano = Pano;
+})();
+
+</script>
+  <script>
 /* 看图灯箱 Viewer：图片支持 双指缩放 / 单指平移(放大时) / 左右滑动切换(未放大时) / 双击缩放；
    PDF 居中放大可滚动；点击空白关闭 */
 (function () {
@@ -11183,7 +12270,7 @@ async function buildViewerHtml() {
   if (READONLY) throw new Error('当前为查看版，无法再次发布');
   const jsPaths = ['js/imported_media.js', 'js/data.js', 'js/auth.js', 'js/config.js', 'js/utils.js', 'js/history.js',
     'js/plan3d.js', 'js/plan.js', 'js/plan-marker.js', 'js/plan-library.js', 'js/asset-manifest.js', 'js/modals.js', 'js/detail-map.js', 'js/detail.js',
-    'js/plan-doc.js', 'js/status-photo.js', 'js/viewer.js', 'js/app.js'];
+    'js/plan-doc.js', 'js/status-photo.js', 'js/pano-map.js', 'js/pano.js', 'js/viewer.js', 'js/app.js'];
   const read = async (p) => {
     const r = await fetch(p, { cache: 'no-store' });
     if (!r.ok) throw new Error('读取失败: ' + p + ' (' + r.status + ')');
@@ -11352,6 +12439,17 @@ async function syncAssets(token) {
         const v = PLAN_LIBRARY[k];
         if (typeof v === 'string') pushPath(v);
         else if (v && typeof v === 'object') { pushPath(v.path || v.file || v.url); }
+      });
+    }
+  } catch (_) {}
+  // 全景贴图：不在 asset-manifest 里（数量多、按 SHA 自动跳过未变的），按 PANO_MAP 现算
+  try {
+    if (typeof PANO_MAP !== 'undefined' && PANO_MAP.houses) {
+      Object.keys(PANO_MAP.houses).forEach(hid => {
+        const h = PANO_MAP.houses[hid];
+        (h.scenes || []).forEach(s => {
+          ['f', 'b', 'l', 'r', 'u', 'd'].forEach(f => extra.add('images/pano/' + s.dir + '/' + f + '.webp'));
+        });
       });
     }
   } catch (_) {}
