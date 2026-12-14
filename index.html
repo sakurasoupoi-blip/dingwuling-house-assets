@@ -4167,7 +4167,6 @@ body.plan3d-fs #plan-tooltip {
   letter-spacing: 2px;
 }
 .pano-overlay.is-loading .pano-loading { display: flex; }
-.pano-overlay.is-embed .pano-loading { display: none; }
 
 /* 底部场景条 */
 .pano-bar {
@@ -4238,6 +4237,66 @@ body.plan3d-fs #plan-tooltip {
   .ph-ico { width: 19px; height: 19px; }
   .ph-t { font-size: 11px; }
   .pano-tip { font-size: 10px; bottom: 6px; }
+}
+
+/* 720 内嵌版：房间选择面板（替换原底部缩略图条，避免与 720 自带底栏叠在一起） */
+.pano-tool.is-on { background: rgba(162, 78, 42, .7); border-color: rgba(236, 214, 180, .7); color: #fff; }
+.pano-rooms {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 4;
+  width: min(420px, calc(100% - 16px));
+  max-height: min(56vh, 420px);
+  overflow-y: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(236, 214, 180, .32);
+  background: rgba(18, 12, 7, .92);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .55);
+  backdrop-filter: blur(6px);
+  animation: pano-rooms-in .16s ease-out;
+}
+.pano-rooms[hidden] { display: none; }
+@keyframes pano-rooms-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.pr-chip {
+  appearance: none;
+  flex: 0 1 auto;
+  max-width: 100%;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(236, 214, 180, .28);
+  background: rgba(32, 22, 14, .72);
+  color: #e6d3b8;
+  font-size: 12px;
+  line-height: 1.2;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background .14s, border-color .14s, color .14s;
+}
+.pr-chip:hover { border-color: rgba(236, 214, 180, .6); color: #fff; }
+.pr-chip.is-on {
+  border-color: #d2843f;
+  background: rgba(162, 78, 42, .82);
+  color: #fff8ec;
+  font-weight: 600;
+}
+@media (max-width: 768px) {
+  .pano-rooms {
+    top: 52px;
+    bottom: auto;
+    right: 8px;
+    left: 8px;
+    width: auto;
+    max-height: 42vh;
+  }
+  .pr-chip { padding: 7px 11px; font-size: 12px; }
 }
 
 </style>
@@ -6302,7 +6361,7 @@ const PAGE_SIZE = 20;
  * 格式：YYMMDD-vN —— 日期 + 当日第 N 次改动，改一次就递增，
  * 线上打开页面即可确认这次发布是否真的传上去了。
  */
-const APP_VERSION = "261209-v1";
+const APP_VERSION = "261214-v1";
 
 // ========== 合约情况（表格原值：自用 / 到期 / 无租使用） ==========
 const CONTRACT_STATUS = ['自用', '到期', '无租使用', '已出租'];
@@ -10924,367 +10983,338 @@ document.addEventListener('keydown', (e) => {
 
 </script>
   <script>
-/* 全景漫游场景数据 —— 采集自 720 云作品「客家山寨丁屋岭测绘」(2eajegmauk0)
-   自动生成，勿手改。重新采集：_tmp/gen_pano_map.cjs
-   hot 条目 = [水平角 ath, 垂直角 atv, 目标场景 id, 箭头类型, 标题]  */
+/* 全景漫游场景数据 —— 720 云内嵌版
+   作品来源 6 个（均为「客家山寨丁屋岭测绘」系列）：
+     w1  2eajegmauk0  客家山寨丁屋岭测绘
+     w2  fddjegmk5u1  客家山寨丁屋岭测绘（33–85号）
+     w3  985jegmkty7  客家山寨丁屋岭测绘 2026-12-07
+     w4  4eejegmfea9  客家山寨丁屋岭测绘 2026-12-08
+     w5  af4jegmmrO5  客家山寨丁屋岭测绘 2026-12-09
+     w6  97ejegmnuf0  客家山寨丁屋岭测绘（20号/六角亭/栏桥）
+   自动生成，勿手改。重新生成：node _tmp/gen_pano_map2.cjs
+   scenes[0] 为该栋默认进入的场景；内嵌地址 = 作品 origin + ?s=<场景 id> */
 const PANO_MAP = {
-  tour: { id: '2eajegmauk0', origin: 'https://www.720yun.com/vr/2eajegmauk0' },
-  houses: {
-    H001: {
-      name: '迎仙阁', cat: 2,
-      scenes: [
-        { id: 35145420, name: '迎仙阁外', dir: 'H001/35145420', fov: 95, h: 0, v: 0,
-          hot: [
-          [-87.88, 24.64, 35145384, 'qianjin', '迎仙阁一楼'],
-          [-9.01, 7.05, 35145386, 'zuozhuan', '迎仙阁负一楼卫生间'],
-        ] },
-        { id: 35145384, name: '迎仙阁一楼', dir: 'H001/35145384', fov: 95, h: 0, v: 0,
-          hot: [
-          [-3.11, 13.19, 35145421, 'zuozhuan', '迎仙阁一楼走廊'],
-          [-100.64, 7.7, 35145389, 'qianjin', '迎仙阁二楼'],
-          [88.9, 28.74, 35145420, 'qianjin', '迎仙阁外'],
-        ] },
-        { id: 35145386, name: '迎仙阁负一楼卫生间', dir: 'H001/35145386', fov: 95, h: 0, v: 0,
-          hot: [
-          [-64.23, -9.88, 35145420, 'qianjin', '迎仙阁外'],
-        ] },
-        { id: 35145389, name: '迎仙阁二楼', dir: 'H001/35145389', fov: 95, h: 0, v: 0,
-          hot: [
-          [170.95, 27.21, 35145416, 'zuozhuan', '迎仙阁二楼观景台'],
-          [104.22, 40.81, 35145384, 'qianjin', '迎仙阁一楼'],
-        ] },
-        { id: 35145416, name: '迎仙阁二楼观景台', dir: 'H001/35145416', fov: 95, h: 0, v: 0,
-          hot: [
-          [53.52, 14.03, 35145417, 'zuozhuan', '迎仙阁二楼走廊'],
-          [-44.05, 16.83, 35145389, 'qianjin', '迎仙阁二楼'],
-        ] },
-        { id: 35145417, name: '迎仙阁二楼走廊', dir: 'H001/35145417', fov: 95, h: 0, v: 0,
-          hot: [
-          [-99.74, 6.75, 35145417, 'youzhuan', '迎仙阁二楼走廊'],
-        ] },
-        { id: 35145421, name: '迎仙阁一楼走廊', dir: 'H001/35145421', fov: 95, h: 0, v: 0,
-          hot: [
-          [108.67, 13.19, 35145386, 'zuozhuan', '迎仙阁负一楼卫生间'],
-          [-179.71, 24.98, 35145384, 'youzhuan', '迎仙阁一楼'],
-        ] }
-      ],
-    },
-    H003: {
-      name: '山寨人家', cat: 3,
-      scenes: [
-        { id: 35145422, name: '大厅', dir: 'H003/35145422', fov: 95, h: 0, v: 0,
-          hot: [
-          [83.27, 12.8, 35145428, 'qianjin', '前院'],
-          [-154.16, 14.34, 35145430, 'qianjin', '西门'],
-          [-35.43, 9.63, 35145423, 'qianjin', '东门'],
-        ] },
-        { id: 35145423, name: '东门', dir: 'H003/35145423', fov: 95, h: 0, v: 0,
-          hot: [
-          [147.36, 11.26, 35145428, 'qianjin', '前院'],
-          [-108.11, 9.78, 35145422, 'qianjin', '大厅'],
-        ] },
-        { id: 35145424, name: '二楼房间', dir: 'H003/35145424', fov: 95, h: 0, v: 0,
-          hot: [
-          [163.64, 15.87, 35145428, 'zuozhuan', '前院'],
-          [-175.32, 17.28, 35145427, 'youzhuan', '前门'],
-          [8.66, 26.64, 35145425, 'qianjin', '二楼走廊'],
-        ] },
-        { id: 35145425, name: '二楼走廊', dir: 'H003/35145425', fov: 95, h: 0, v: 0,
-          hot: [
-          [169.05, 11.15, 35145424, 'zuozhuan', '二楼房间'],
-          [171.92, 2.56, 35145428, 'zuozhuan', '前院'],
-        ] },
-        { id: 35145426, name: '门口', dir: 'H003/35145426', fov: 95, h: 0, v: 0,
-          hot: [
-          [166.78, 4.4, 35145425, 'zuozhuan', '二楼走廊'],
-          [-161.87, -3.14, 35145427, 'zuozhuan', '前门'],
-        ] },
-        { id: 35145427, name: '前门', dir: 'H003/35145427', fov: 95, h: 0, v: 0,
-          hot: [
-          [-5.54, 4.26, 35145428, 'qianjin', '前院'],
-          [-59.14, 7.82, 35145426, 'youzhuan', '门口'],
-        ] },
-        { id: 35145428, name: '前院', dir: 'H003/35145428', fov: 95, h: 0, v: 0,
-          hot: [
-          [8.67, 4.53, 35145427, 'qianjin', '前门'],
-          [-105.84, 1.56, 35145422, 'qianjin', '大厅'],
-          [24.94, 13.96, 35145424, 'youzhuan', '二楼房间'],
-        ] },
-        { id: 35145430, name: '西门', dir: 'H003/35145430', fov: 95, h: 0, v: 0,
-          hot: [
-          [90.51, 24.34, 35145422, 'qianjin', '大厅'],
-        ] }
-      ],
-    },
-    H006: {
-      name: '临飘楼', cat: 4,
-      scenes: [
-        { id: 35145402, name: '后厅', dir: 'H006/35145402', fov: 95, h: 0, v: 0,
-          hot: [
-          [10.37, 16.1, 35145429, 'qianjin', '厨房'],
-          [-44.64, 15.17, 35145414, 'qianjin', '大厅'],
-        ] },
-        { id: 35145406, name: '后门', dir: 'H006/35145406', fov: 95, h: 0, v: 0,
-          hot: [
-          [1.21, 10.3, 35145402, 'qianjin', '后厅'],
-          [-76.39, 14.77, 35145410, 'youzhuan', '观景台'],
-        ] },
-        { id: 35145410, name: '观景台', dir: 'H006/35145410', fov: 95, h: 0, v: 0,
-          hot: [
-          [24.93, 5.11, 35145414, 'youzhuan', '大厅'],
-          [151.71, 16.95, 35145406, 'zuozhuan', '后门'],
-        ] },
-        { id: 35145414, name: '大厅', dir: 'H006/35145414', fov: 95, h: 0, v: 0,
-          hot: [
-          [115.23, 1.76, 35145402, 'qianjin', '后厅'],
-          [-95.28, 18.84, 35145410, 'zuozhuan', '观景台'],
-        ] },
-        { id: 35145429, name: '厨房', dir: 'H006/35145429', fov: 95, h: 0, v: 0,
-          hot: [
-          [-32.59, 12.15, 35145402, 'qianjin', '后厅'],
-        ] }
-      ],
-    },
-    H007: {
-      name: '水养房', cat: 5,
-      scenes: [
-        { id: 35145407, name: '房间', dir: 'H007/35145407', fov: 95, h: 0, v: 0,
-          hot: [
-          [-84.53, 14.82, 35145409, 'zuozhuan', '大厅'],
-        ] },
-        { id: 35145409, name: '大厅', dir: 'H007/35145409', fov: 95, h: 0, v: 0,
-          hot: [
-          [148.88, 18.85, 35145407, 'qianjin', '房间'],
-          [-58.5, -0.62, 35145413, 'qianjin', '厨房'],
-        ] },
-        { id: 35145413, name: '厨房', dir: 'H007/35145413', fov: 95, h: 0, v: 0,
-          hot: [
-          [40.43, 34.73, 35145409, 'qianjin', '大厅'],
-        ] }
-      ],
-    },
-    H009: {
-      name: '三窟阁', cat: 6,
-      scenes: [
-        { id: 35145397, name: '外面', dir: 'H009/35145397', fov: 95, h: 0, v: 0,
-          hot: [
-          [-21.12, 4.73, 35145400, 'qianjin', '里面'],
-          [60.7, -1.24, 35145404, 'zuozhuan', '二楼'],
-        ] },
-        { id: 35145400, name: '里面', dir: 'H009/35145400', fov: 95, h: 0, v: 0,
-          hot: [
-          [81.39, 15.4, 35145397, 'qianjin', '外面'],
-        ] },
-        { id: 35145404, name: '二楼', dir: 'H009/35145404', fov: 95, h: 0, v: 0,
-          hot: [
-          [-156.98, 8.06, 35145408, 'qianjin', '厨房'],
-          [-4.11, 8.15, 35145397, 'youzhuan', '外面'],
-        ] },
-        { id: 35145408, name: '厨房', dir: 'H009/35145408', fov: 95, h: 0, v: 0,
-          hot: [
-          [129.06, 8.3, 35145412, 'qianjin', '仓库'],
-          [78.55, -1.5, 35145404, 'youzhuan', '二楼'],
-        ] },
-        { id: 35145412, name: '仓库', dir: 'H009/35145412', fov: 95, h: 0, v: 0,
-          hot: [
-          [119.21, 34, 35145408, 'zuozhuan', '厨房'],
-        ] }
-      ],
-    },
-    H014: {
-      name: '山房水寨', cat: 7,
-      scenes: [
-        { id: 35145390, name: '长亭', dir: 'H014/35145390', fov: 95, h: 0, v: 0,
-          hot: [
-          [-18.83, 8.14, 35145395, 'zuozhuan', '观景台'],
-        ] },
-        { id: 35145391, name: '咖啡厅走廊', dir: 'H014/35145391', fov: 95, h: 0, v: 0,
-          hot: [
-          [85.64, 17.79, 35145401, 'zuozhuan', '大厅'],
-          [179.83, 10.02, 35145392, 'qianjin', '咖啡厅'],
-        ] },
-        { id: 35145392, name: '咖啡厅', dir: 'H014/35145392', fov: 95, h: 0, v: 0,
-          hot: [
-          [-174.46, 17.56, 35145391, 'qianjin', '咖啡厅走廊'],
-          [-62.79, 12.27, 35145393, 'zuozhuan', '后门'],
-        ] },
-        { id: 35145393, name: '后门', dir: 'H014/35145393', fov: 95, h: 0, v: 0,
-          hot: [
-          [-80.16, 4.29, 35145405, 'zuozhuan', '侧门走廊'],
-          [90.04, 3.81, 35145392, 'youzhuan', '咖啡厅'],
-          [81.22, 9.13, 35145395, 'qianjin', '观景台'],
-          [-118.57, 2.2, 35145401, 'qianjin', '大厅'],
-        ] },
-        { id: 35145395, name: '观景台', dir: 'H014/35145395', fov: 95, h: 0, v: 0,
-          hot: [
-          [124.27, 9.48, 35145390, 'youzhuan', '长亭'],
-          [0.77, 1.81, 35145392, 'zuozhuan', '咖啡厅'],
-          [8.87, 6.03, 35145393, 'qianjin', '后门'],
-        ] },
-        { id: 35145399, name: '大厅二楼', dir: 'H014/35145399', fov: 95, h: 0, v: 0,
-          hot: [
-          [-31.59, 22.25, 35145401, 'youzhuan', '大厅'],
-        ] },
-        { id: 35145401, name: '大厅', dir: 'H014/35145401', fov: 95, h: 0, v: 0,
-          hot: [
-          [-164.98, 10.86, 35145399, 'qianjin', '大厅二楼'],
-          [-64.27, 12.42, 35145391, 'qianjin', '咖啡厅走廊'],
-        ] },
-        { id: 35145405, name: '侧门走廊', dir: 'H014/35145405', fov: 95, h: 0, v: 0,
-          hot: [
-          [-98.52, 11.37, 35145393, 'youzhuan', '后门'],
-          [1.24, 0.01, 35145401, 'qianjin', '大厅'],
-        ] },
-        { id: 35167050, name: '女厕', dir: 'H014/35167050', fov: 95, h: 0, v: 0,
-          hot: [
-          [-19.3, 29, 35145390, 'youzhuan', '长亭'],
-          [-75.54, 5.21, 35167051, 'qianjin', '男厕'],
-        ] },
-        { id: 35167051, name: '男厕', dir: 'H014/35167051', fov: 95, h: 0, v: 0,
-          hot: [
-          [-3.42, 3.12, 35145390, 'qianjin', '长亭'],
-          [10.72, 4.63, 35167050, 'youzhuan', '女厕'],
-        ] }
-      ],
-    },
-    H041: {
-      name: '仰和烤房', cat: 8,
-      scenes: [
-        { id: 35145394, name: '前院', dir: 'H041/35145394', fov: 129, h: 43.63, v: 12.62,
-          hot: [
-          [37.47, -1.94, 35145396, 'qianjin', '二楼走廊'],
-        ] },
-        { id: 35145396, name: '二楼走廊', dir: 'H041/35145396', fov: 95, h: 0, v: 0,
-          hot: [
-          [-90.09, 42.07, 35145403, 'qianjin', '二楼大厅'],
-          [-29.43, 46.57, 35145394, 'zuozhuan', '前院'],
-        ] },
-        { id: 35145398, name: '二楼观景台', dir: 'H041/35145398', fov: 95, h: 0, v: 0,
-          hot: [
-          [-26.58, 36.04, 35145403, 'qianjin', '二楼大厅'],
-        ] },
-        { id: 35145403, name: '二楼大厅', dir: 'H041/35145403', fov: 95, h: 0, v: 0,
-          hot: [
-          [-60.64, 36.14, 35145398, 'zuozhuan', '二楼观景台'],
-          [48.95, 34.19, 35145396, 'qianjin', '二楼走廊'],
-        ] }
-      ],
-    }
+  works: {
+    w1: { id: '2eajegmauk0', title: "客家山寨丁屋岭测绘" },
+    w2: { id: 'fddjegmk5u1', title: "客家山寨丁屋岭测绘（33–85号）" },
+    w3: { id: '985jegmkty7', title: "客家山寨丁屋岭测绘 2026-12-07" },
+    w4: { id: '4eejegmfea9', title: "客家山寨丁屋岭测绘 2026-12-08" },
+    w5: { id: 'af4jegmmrO5', title: "客家山寨丁屋岭测绘 2026-12-09" },
+    w6: { id: '97ejegmnuf0', title: "客家山寨丁屋岭测绘（20号/六角亭/栏桥）" }
   },
+  houses: {
+    H001: { work: 'w1', scenes: [
+      { id: 35145420, name: "丁屋岭1路8号迎仙阁外" },
+      { id: 35145384, name: "丁屋岭1路8号迎仙阁一楼" },
+      { id: 35145386, name: "丁屋岭1路8号迎仙阁负一楼卫生间" },
+      { id: 35145389, name: "丁屋岭1路8号迎仙阁二楼" },
+      { id: 35145416, name: "丁屋岭1路8号迎仙阁二楼观景台" },
+      { id: 35145417, name: "丁屋岭1路8号迎仙阁二楼走廊" },
+      { id: 35145421, name: "丁屋岭1路8号迎仙阁一楼走廊" }
+    ] },
+    H002: { work: 'w5', scenes: [
+      { id: 35185121, name: "门口" },
+      { id: 35185119, name: "步梯" },
+      { id: 35185120, name: "二楼大厅" },
+      { id: 35185122, name: "一楼" }
+    ] },
+    H003: { work: 'w1', scenes: [
+      { id: 35145426, name: "门口" },
+      { id: 35145427, name: "前门" },
+      { id: 35145422, name: "大厅" },
+      { id: 35145423, name: "东门" },
+      { id: 35145424, name: "二楼房间" },
+      { id: 35145425, name: "二楼走廊" },
+      { id: 35145428, name: "前院" },
+      { id: 35145430, name: "西门" }
+    ] },
+    H005: { work: 'w2', scenes: [
+      { id: 35149246, name: "游客服务中心" }
+    ] },
+    H006: { work: 'w1', scenes: [
+      { id: 35145402, name: "后厅" },
+      { id: 35145406, name: "后门" },
+      { id: 35145410, name: "观景台" },
+      { id: 35145414, name: "大厅" },
+      { id: 35145429, name: "厨房" }
+    ] },
+    H007: { work: 'w1', scenes: [
+      { id: 35145407, name: "房间" },
+      { id: 35145409, name: "大厅" },
+      { id: 35145413, name: "厨房" }
+    ] },
+    H008: { work: 'w6', scenes: [
+      { id: 35189210, name: "丁屋岭1路20号大黄屋观景台" },
+      { id: 35189207, name: "丁屋岭1路20号大黄屋仓库" },
+      { id: 35189208, name: "丁屋岭1路20号大黄屋厨房" },
+      { id: 35189209, name: "丁屋岭1路20号大黄屋大厅" }
+    ] },
+    H009: { work: 'w1', scenes: [
+      { id: 35145397, name: "外面" },
+      { id: 35145400, name: "里面" },
+      { id: 35145404, name: "二楼" },
+      { id: 35145408, name: "厨房" },
+      { id: 35145412, name: "仓库" }
+    ] },
+    H010: { work: 'w2', scenes: [
+      { id: 35149267, name: "前门" },
+      { id: 35149264, name: "二楼大厅" },
+      { id: 35149265, name: "二楼房间" },
+      { id: 35149266, name: "二楼楼梯" },
+      { id: 35149268, name: "一楼大厅" }
+    ] },
+    H011: { work: 'w2', scenes: [
+      { id: 35149260, name: "门口" },
+      { id: 35149254, name: "二楼1号房" },
+      { id: 35149255, name: "二楼2号房" },
+      { id: 35149256, name: "二楼3号房" },
+      { id: 35149257, name: "二楼大厅" },
+      { id: 35149258, name: "二楼后门" },
+      { id: 35149259, name: "二楼后院" },
+      { id: 35149261, name: "一楼仓库" },
+      { id: 35149262, name: "一楼大厅" },
+      { id: 35149263, name: "一楼卫生间" }
+    ] },
+    H012: { work: 'w2', scenes: [
+      { id: 35149252, name: "前院" },
+      { id: 35149251, name: "二楼" },
+      { id: 35149253, name: "一楼大厅" }
+    ] },
+    H013: { work: 'w2', scenes: [
+      { id: 35149247, name: "二楼1号房" },
+      { id: 35149248, name: "一楼仓库" },
+      { id: 35149249, name: "二楼2号房" },
+      { id: 35149250, name: "一楼前院" }
+    ] },
+    H014: { work: 'w1', scenes: [
+      { id: 35145390, name: "长亭" },
+      { id: 35145391, name: "咖啡厅走廊" },
+      { id: 35145392, name: "咖啡厅" },
+      { id: 35145393, name: "后门" },
+      { id: 35145395, name: "观景台" },
+      { id: 35145399, name: "大厅二楼" },
+      { id: 35145401, name: "大厅" },
+      { id: 35145405, name: "侧门走廊" },
+      { id: 35167050, name: "女厕" },
+      { id: 35167051, name: "男厕" }
+    ] },
+    H016: { work: 'w6', scenes: [
+      { id: 35189211, name: "大厅" }
+    ] },
+    H017: { work: 'w4', scenes: [
+      { id: 35166795, name: "门口" },
+      { id: 35166793, name: "二楼" },
+      { id: 35166794, name: "楼梯口" },
+      { id: 35166796, name: "一楼大厅" }
+    ] },
+    H018: { work: 'w5', scenes: [
+      { id: 35185118, name: "门口" },
+      { id: 35185111, name: "仓库" },
+      { id: 35185112, name: "大厅" },
+      { id: 35185113, name: "二楼1号房" },
+      { id: 35185114, name: "二楼2号房" },
+      { id: 35185115, name: "二楼3号房" },
+      { id: 35185116, name: "滑道管理房" },
+      { id: 35185117, name: "滑道大厅" }
+    ] },
+    H020: { work: 'w3', scenes: [
+      { id: 35153901, name: "大厅" },
+      { id: 35153899, name: "2楼步梯" },
+      { id: 35153900, name: "厨房" },
+      { id: 35153902, name: "二楼1号房" },
+      { id: 35153903, name: "二楼2号房" },
+      { id: 35153904, name: "二楼3号房" },
+      { id: 35153905, name: "二楼大厅" },
+      { id: 35153906, name: "前院" },
+      { id: 35153907, name: "卫生间" },
+      { id: 35153908, name: "一楼1号房间" },
+      { id: 35153909, name: "一楼2号房" },
+      { id: 35153910, name: "旁边卫生间" }
+    ] },
+    H021: { work: 'w2', scenes: [
+      { id: 35149272, name: "门口" }
+    ] },
+    H022: { work: 'w2', scenes: [
+      { id: 35149287, name: "门口" },
+      { id: 35149286, name: "大厅" }
+    ] },
+    H023: { work: 'w2', scenes: [
+      { id: 35149282, name: "前门" },
+      { id: 35149273, name: "步梯" },
+      { id: 35149274, name: "厨房" },
+      { id: 35149275, name: "厨房后门" },
+      { id: 35149276, name: "大厅" },
+      { id: 35149277, name: "东边阁楼" },
+      { id: 35149278, name: "后门" },
+      { id: 35149279, name: "后院" },
+      { id: 35149280, name: "旁边阁楼" },
+      { id: 35149281, name: "旁边卫生间" },
+      { id: 35149283, name: "西边阁楼" }
+    ] },
+    H024: { work: 'w2', scenes: [
+      { id: 35149294, name: "门口" },
+      { id: 35149288, name: "仓库" },
+      { id: 35149289, name: "厨房" },
+      { id: 35149290, name: "二楼大厅" },
+      { id: 35149291, name: "二楼房间" },
+      { id: 35149292, name: "二楼卫生间" },
+      { id: 35149293, name: "阁楼" },
+      { id: 35149295, name: "一楼大厅" }
+    ] },
+    H027: { work: 'w4', scenes: [
+      { id: 35166770, name: "门口" },
+      { id: 35166766, name: "裁缝铺大厅" },
+      { id: 35166767, name: "打铁铺大厅" },
+      { id: 35166768, name: "阁楼" },
+      { id: 35166769, name: "阁楼2" },
+      { id: 35166772, name: "中门" }
+    ] },
+    H028: { work: 'w4', scenes: [
+      { id: 35166770, name: "门口" },
+      { id: 35166766, name: "裁缝铺大厅" },
+      { id: 35166767, name: "打铁铺大厅" },
+      { id: 35166768, name: "阁楼" },
+      { id: 35166769, name: "阁楼2" },
+      { id: 35166772, name: "中门" }
+    ] },
+    H029: { work: 'w3', scenes: [
+      { id: 35153914, name: "门口" },
+      { id: 35153911, name: "二楼仓库" },
+      { id: 35153912, name: "二楼大厅" },
+      { id: 35153913, name: "二楼阳台" },
+      { id: 35153915, name: "一楼大厅" }
+    ] },
+    H030: { work: 'w4', scenes: [
+      { id: 35166776, name: "门口" },
+      { id: 35166777, name: "门口大仓库" },
+      { id: 35166773, name: "侧厅" },
+      { id: 35166774, name: "厨房" },
+      { id: 35166775, name: "大厅" },
+      { id: 35166778, name: "右小仓库" },
+      { id: 35166779, name: "左仓库" }
+    ] },
+    H033: { work: 'w3', scenes: [
+      { id: 35153929, name: "水池包间门口" },
+      { id: 35153922, name: "仓库里面" },
+      { id: 35153923, name: "大仓库" },
+      { id: 35153924, name: "大厅" },
+      { id: 35153925, name: "广场" },
+      { id: 35153926, name: "后门" },
+      { id: 35153927, name: "内厨房" },
+      { id: 35153928, name: "水池包间" },
+      { id: 35153930, name: "外厨房" },
+      { id: 35153931, name: "洗碗区" },
+      { id: 35153932, name: "小包间" },
+      { id: 35153933, name: "小仓库" }
+    ] },
+    H034: { work: 'w3', scenes: [
+      { id: 35153943, name: "门口" },
+      { id: 35153944, name: "正门口" },
+      { id: 35153934, name: "侧厅" },
+      { id: 35153935, name: "大楼梯口" },
+      { id: 35153936, name: "大厅" },
+      { id: 35153937, name: "二楼包间" },
+      { id: 35153938, name: "二楼大包间" },
+      { id: 35153939, name: "二楼大厅" },
+      { id: 35153940, name: "二楼后院" },
+      { id: 35153941, name: "二楼走廊" },
+      { id: 35153942, name: "楼梯口" }
+    ] },
+    H035: { work: 'w5', scenes: [
+      { id: 35185106, name: "门口" },
+      { id: 35185102, name: "二楼前门走廊" },
+      { id: 35185098, name: "二楼1号房" },
+      { id: 35185099, name: "二楼2号房" },
+      { id: 35185100, name: "二楼3号房" },
+      { id: 35185101, name: "二楼后门" },
+      { id: 35185104, name: "二楼走廊" },
+      { id: 35185105, name: "楼梯口" },
+      { id: 35185107, name: "一楼厨房" },
+      { id: 35185108, name: "一楼大厅" },
+      { id: 35185109, name: "一楼房间" },
+      { id: 35185110, name: "一楼小房间" }
+    ] },
+    H036: { work: 'w4', scenes: [
+      { id: 35166787, name: "门口" },
+      { id: 35166785, name: "仓库" },
+      { id: 35166786, name: "大厅" },
+      { id: 35166788, name: "右房间" },
+      { id: 35166789, name: "左房间" }
+    ] },
+    H037: { work: 'w4', scenes: [
+      { id: 35166782, name: "门口" },
+      { id: 35166780, name: "仓库" },
+      { id: 35166781, name: "侧边" }
+    ] },
+    H038: { work: 'w3', scenes: [
+      { id: 35153921, name: "前门" },
+      { id: 35153916, name: "仓库" },
+      { id: 35153917, name: "侧门" },
+      { id: 35153918, name: "大厅" },
+      { id: 35153919, name: "房间" },
+      { id: 35153920, name: "后门" }
+    ] },
+    H040: { work: 'w2', scenes: [
+      { id: 35149271, name: "前门" },
+      { id: 35149269, name: "1号仓库" },
+      { id: 35149270, name: "2号仓库" }
+    ] },
+    H041: { work: 'w1', scenes: [
+      { id: 35145394, name: "前院" },
+      { id: 35145396, name: "二楼走廊" },
+      { id: 35145398, name: "二楼观景台" },
+      { id: 35145403, name: "二楼大厅" }
+    ] },
+    H044: { work: 'w4', scenes: [
+      { id: 35166783, name: "二楼大厅" },
+      { id: 35166784, name: "一楼" }
+    ] },
+    H047: { work: 'w6', scenes: [
+      { id: 35189212, name: "大厅" }
+    ] },
+    H052: { work: 'w4', scenes: [
+      { id: 35166790, name: "前门" }
+    ] },
+    H055: { work: 'w2', scenes: [
+      { id: 35149285, name: "门口" },
+      { id: 35149284, name: "大厅" }
+    ] }
+  }
 };
-window.PANO_MAP = PANO_MAP;
+if (typeof window !== "undefined") window.PANO_MAP = PANO_MAP;
 
 </script>
   <script>
 /**
- * 全景漫游 —— 双模式
- *   local  ：自建 WebGL 立方体全景（贴图在 images/pano/），无第三方水印，UI 与台账统一
- *   embed  ：内嵌 720 云原作品 iframe（保留原作品热点动画，但带 720 平台水印）
+ * 全景漫游 —— 720 云内嵌版（本地自建 WebGL 版已下线）
  *
- * 数据源：js/pano-map.js → PANO_MAP { tour, houses: { H001: {name, scenes:[{id,name,dir,fov,h,v,hot}]} } }
- * 贴图：images/pano/{house_id}/{scene_id}/{f,b,l,r,u,d}.webp（1024²）
+ * 数据源：js/pano-map.js → PANO_MAP { works: {w1:{id,title}}, houses: { H001:{work,scenes:[{id,name}]} } }
+ * 内嵌地址：https://www.720yun.com/vr/<作品 id>?s=<场景 id>
+ * 跨域限制：720 播放器无法用 API 控制，切房间 = 重载 iframe。
  */
 (function () {
   'use strict';
   const MAP = window.PANO_MAP;
   if (!MAP) return;
 
-  const IMG_BASE = 'images/pano/';
-  const IMG_VER = '20261209d';   // 贴图版本：换了图就改这个，避免浏览器吃旧缓存
-  const LS_MODE = 'dwl_pano_mode';
   const Z = 10010;
 
-  // GL cube face 顺序：+X, -X, +Y, -Y, +Z, -Z
-  // 相机默认朝 -Z：f=正前 → -Z；r=右 → +X；b=后 → +Z；l=左 → -X；u=上 → +Y；d=下 → -Y
-  const GL_ORDER = ['r', 'l', 'u', 'd', 'b', 'f'];
-
-  const VS = [
-    'attribute vec3 aPos;',
-    'uniform mat4 uProj;',
-    'uniform mat3 uRot;',
-    'varying vec3 vDir;',
-    'void main(){',
-    '  vDir = aPos;',
-    '  gl_Position = uProj * vec4(uRot * aPos, 1.0);',
-    '}',
-  ].join('\n');
-
-  const FS = [
-    'precision mediump float;',
-    'uniform samplerCube uCube;',
-    'varying vec3 vDir;',
-    'void main(){',
-    '  gl_FragColor = textureCube(uCube, normalize(vDir));',
-    '}',
-  ].join('\n');
-
-  const CUBE = new Float32Array([
-    // +X
-    1, -1, -1, 1, -1, 1, 1, 1, 1, 1, -1, -1, 1, 1, 1, 1, 1, -1,
-    // -X
-    -1, -1, 1, -1, -1, -1, -1, 1, -1, -1, -1, 1, -1, 1, -1, -1, 1, 1,
-    // +Y
-    -1, 1, 1, 1, 1, 1, 1, 1, -1, -1, 1, 1, 1, 1, -1, -1, 1, -1,
-    // -Y
-    -1, -1, -1, 1, -1, -1, 1, -1, 1, -1, -1, -1, 1, -1, 1, -1, -1, 1,
-    // +Z
-    1, -1, 1, -1, -1, 1, -1, 1, 1, 1, -1, 1, -1, 1, 1, 1, 1, 1,
-    // -Z
-    -1, -1, -1, 1, -1, -1, 1, 1, -1, -1, -1, -1, 1, 1, -1, -1, 1, -1,
-  ]);
-
-  const D2R = Math.PI / 180;
-
-  function perspective(fovyDeg, aspect, near, far) {
-    const fy = 1 / Math.tan((fovyDeg * D2R) / 2);
-    const nf = 1 / (near - far);
-    return new Float32Array([
-      fy / aspect, 0, 0, 0,
-      0, fy, 0, 0,
-      0, 0, (far + near) * nf, -1,
-      0, 0, 2 * far * near * nf, 0,
-    ]);
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   }
 
-  /** world → camera 的 mat3（列主序），yaw 右正、pitch 上正 */
-  function rotMat(yaw, pitch) {
-    const cy = Math.cos(yaw), sy = Math.sin(yaw);
-    const cp = Math.cos(pitch), sp = Math.sin(pitch);
-    const fx = sy * cp, fy = sp, fz = -cy * cp;
-    const rx = cy, ry = 0, rz = sy;
-    const ux = -sy * sp, uy = cp, uz = cy * sp;
-    return new Float32Array([
-      rx, ux, -fx,
-      ry, uy, -fy,
-      rz, uz, -fz,
-    ]);
+  function urlOf(work, sceneId) {
+    return 'https://www.720yun.com/vr/' + work.id + '?s=' + sceneId;
   }
-
-  const ICON = {
-    qianjin: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><path d="M24 34V16M16 23l8-8 8 8"/></svg>',
-    zuozhuan: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><path d="M34 24H16M23 16l-8 8 8 8"/></svg>',
-    youzhuan: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><path d="M14 24h18M25 16l8 8-8 8"/></svg>',
-  };
 
   const Pano = {
     _dom: null,
-    _gl: null,
-    _prog: null,
-    _tex: null,
-    _uniforms: {},
     _houseId: null,
+    _house: null,
     _scene: null,
-    _mode: 'local',
-    _yaw: 0,
-    _pitch: 0,
-    _fov: 95,
-    _raf: 0,
-    _dirty: false,
-    _token: 0,
-    _hovers: [],
-    _drag: null,
-    _vel: { x: 0, y: 0 },
+    _work: null,
     _histTag: 'pano',
+    _loadTimer: 0,
 
     /* ---------- 对外 ---------- */
 
@@ -11307,441 +11337,135 @@ window.PANO_MAP = PANO_MAP;
       if (this._dom) this.close(true);
 
       this._houseId = houseId;
-      this._mode = localStorage.getItem(LS_MODE) === 'embed' ? 'embed' : 'local';
+      this._work = MAP.works[h.work];
+      this._house = (typeof DB !== 'undefined' && DB.getHouseById) ? DB.getHouseById(houseId) : null;
       this._buildDom(h);
-      const scene = h.scenes.find(s => s.id === sceneId) || h.scenes[0];
-      this._goScene(scene, 0);
-      if (typeof OverlayHistory !== 'undefined') OverlayHistory.push('pano');
+
+      const scene = (sceneId && h.scenes.find(s => String(s.id) === String(sceneId))) || h.scenes[0];
+      this._go(scene, 0);
+      if (typeof OverlayHistory !== 'undefined') OverlayHistory.push(this._histTag);
     },
 
     close(keepHistory) {
-      if (this._raf) { cancelAnimationFrame(this._raf); this._raf = 0; }
-      if (this._ac) { this._ac.abort(); this._ac = null; }
+      clearTimeout(this._loadTimer);
       if (this._dom) {
         this._dom.remove();
         this._dom = null;
       }
-      // 主动丢弃 GL 上下文：反复开关不会累积到浏览器的 WebGL 上下文上限
-      if (this._gl) {
-        try {
-          const ext = this._gl.getExtension('WEBGL_lose_context');
-          if (ext) ext.loseContext();
-        } catch (e) {}
-      }
-      this._gl = null;
-      this._prog = null;
-      this._tex = null;
-      this._hovers = [];
-      this._drag = null;
+      if (this._onKey) { document.removeEventListener('keydown', this._onKey); this._onKey = null; }
       this._houseId = null;
+      this._house = null;
       this._scene = null;
-      if (!keepHistory && typeof OverlayHistory !== 'undefined') OverlayHistory.drop('pano');
+      this._work = null;
+      if (!keepHistory && typeof OverlayHistory !== 'undefined') OverlayHistory.drop(this._histTag);
     },
 
     requestClose() {
-      if (typeof OverlayHistory !== 'undefined') OverlayHistory.requestClose('pano', () => this.close(true));
+      if (typeof OverlayHistory !== 'undefined') OverlayHistory.requestClose(this._histTag, () => this.close(true));
       else this.close();
     },
 
     /* ---------- DOM ---------- */
 
+    _title() {
+      const h = this._house || {};
+      return h.door_number || h.addr || '房屋';
+    },
+
     _buildDom(h) {
       const wrap = document.createElement('div');
-      wrap.className = 'pano-overlay';
+      wrap.className = 'pano-overlay is-embed';
       wrap.id = 'pano-overlay';
       wrap.style.zIndex = String(Z);
       wrap.innerHTML = `
         <div class="pano-top">
           <div class="pano-id">
-            <b>${Utils.esc(h.name)}</b>
+            <b>${esc(this._title())}</b>
             <span class="pano-scene-name" id="pano-scene-name"></span>
           </div>
           <div class="pano-tools">
-            <button class="pano-tool" id="pano-mode-btn" title="切换播放内核"></button>
-            <a class="pano-tool" id="pano-origin" target="_blank" rel="noopener" title="在 720 云打开原作品">720 原作品</a>
+            <button class="pano-tool" id="pano-rooms-btn" title="选择房间">房间 ${h.scenes.length}</button>
+            <a class="pano-tool" id="pano-origin" target="_blank" rel="noopener" title="在 720 云打开当前场景">720 原页</a>
             <button class="pano-tool pano-x" id="pano-close" title="关闭">×</button>
           </div>
         </div>
         <div class="pano-stage" id="pano-stage">
-          <canvas class="pano-canvas" id="pano-canvas"></canvas>
-          <div class="pano-hots" id="pano-hots"></div>
           <div class="pano-embed" id="pano-embed"></div>
-          <div class="pano-tip">拖动查看四周 · 滚轮/双指缩放</div>
-          <div class="pano-loading" id="pano-loading">加载中…</div>
-        </div>
-        <div class="pano-bar">
-          <div class="pano-thumbs" id="pano-thumbs"></div>
+          <div class="pano-loading" id="pano-loading">场景加载中…</div>
+          <div class="pano-rooms" id="pano-rooms" hidden></div>
         </div>`;
       document.body.appendChild(wrap);
       this._dom = wrap;
 
       wrap.querySelector('#pano-close').onclick = () => this.requestClose();
-      wrap.querySelector('#pano-mode-btn').onclick = () => {
-        this._mode = this._mode === 'local' ? 'embed' : 'local';
-        localStorage.setItem(LS_MODE, this._mode);
-        this._syncMode();
-        this._goScene(this._scene, 0);
-      };
-      wrap.querySelector('#pano-origin').href = MAP.tour.origin + '?s=' + (this._scene ? this._scene.id : '');
+      wrap.querySelector('#pano-rooms-btn').onclick = () => this._toggleRooms();
 
-      this._syncMode();
-      this._bindInputs();
-      this._renderThumbs(h);
-    },
-
-    _syncMode() {
-      if (!this._dom) return;
-      const local = this._mode === 'local';
-      this._dom.classList.toggle('is-embed', !local);
-      const btn = this._dom.querySelector('#pano-mode-btn');
-      btn.textContent = local ? '本地版' : '720 版';
-      btn.title = local ? '当前为本地播放器，点击切到 720 云版本' : '当前为 720 云内嵌，点击切回本地版';
-      if (!local) {
-        // 内嵌模式不再需要 canvas 绘制
-        if (this._raf) { cancelAnimationFrame(this._raf); this._raf = 0; }
-      }
-    },
-
-    _renderThumbs(h) {
-      const box = this._dom.querySelector('#pano-thumbs');
-      box.innerHTML = h.scenes.map((s, i) => `
-        <button class="pano-thumb" data-sid="${s.id}">
-          <span class="pt-img" style="background-image:url('${IMG_BASE}${s.dir}/thumb.webp?v=${IMG_VER}')"></span>
-          <span class="pt-name">${Utils.esc(s.name)}</span>
-        </button>`).join('');
-      box.querySelectorAll('.pano-thumb').forEach(el => {
+      const box = wrap.querySelector('#pano-rooms');
+      box.innerHTML = h.scenes.map(s =>
+        `<button class="pr-chip" data-sid="${s.id}">${esc(s.name)}</button>`).join('');
+      box.querySelectorAll('.pr-chip').forEach(el => {
         el.onclick = () => {
           const s = h.scenes.find(x => String(x.id) === el.dataset.sid);
-          if (s) this._goScene(s, 1);
+          if (s) { this._toggleRooms(false); this._go(s, 1); }
         };
       });
+
+      this._onKey = e => { if (e.key === 'Escape') this.requestClose(); };
+      document.addEventListener('keydown', this._onKey);
+    },
+
+    _toggleRooms(force) {
+      const box = this._dom && this._dom.querySelector('#pano-rooms');
+      if (!box) return;
+      const show = force === undefined ? box.hasAttribute('hidden') : !!force;
+      if (show) box.removeAttribute('hidden'); else box.setAttribute('hidden', '');
+      const btn = this._dom.querySelector('#pano-rooms-btn');
+      if (btn) btn.classList.toggle('is-on', show);
     },
 
     /* ---------- 场景 ---------- */
 
-    _goScene(scene, dir) {
-      if (!scene) return;
+    _go(scene, animate) {
+      if (!scene || !this._dom) return;
       const prev = this._scene;
       this._scene = scene;
-      this._yaw = (scene.h || 0) * D2R;
-      this._pitch = (scene.v || 0) * D2R;
-      this._fov = scene.fov || 95;
-      this._vel = { x: 0, y: 0 };
 
-      this._dom.querySelector('#pano-scene-name').textContent = scene.name;
-      this._dom.querySelector('#pano-origin').href = MAP.tour.origin + '?s=' + scene.id;
-      this._dom.querySelectorAll('.pano-thumb').forEach(el => {
+      const nameEl = this._dom.querySelector('#pano-scene-name');
+      if (nameEl) nameEl.textContent = scene.name;
+
+      const url = urlOf(this._work, scene.id);
+      const link = this._dom.querySelector('#pano-origin');
+      if (link) link.href = url;
+
+      this._dom.querySelectorAll('.pr-chip').forEach(el => {
         el.classList.toggle('is-on', String(el.dataset.sid) === String(scene.id));
       });
-      const on = this._dom.querySelector('.pano-thumb.is-on');
-      if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
 
       const stage = this._dom.querySelector('#pano-stage');
-      if (prev && dir) {
+      if (prev && animate) {
         stage.classList.remove('fade-in');
         void stage.offsetWidth;
         stage.classList.add('fade-in');
       }
 
-      if (this._mode === 'embed') this._loadEmbed(scene);
-      else this._loadLocal(scene);
-    },
-
-    _loadEmbed(scene) {
       const box = this._dom.querySelector('#pano-embed');
-      const src = MAP.tour.origin + '?s=' + scene.id;
-      if (box.dataset.sid !== String(scene.id)) {
-        box.dataset.sid = scene.id;
-        box.innerHTML = `<iframe src="${src}" allowfullscreen="true"
-          allow="autoplay; fullscreen; xr-spatial-tracking" frameborder="0"></iframe>`;
-      }
-      this._dom.classList.remove('is-loading');
-      this._renderHots([]);
-    },
+      if (box.dataset.sid === String(scene.id)) return;
+      box.dataset.sid = scene.id;
 
-    _loadLocal(scene) {
-      const token = ++this._token;
       this._dom.classList.add('is-loading');
-      this._renderHots([]);
-      this._ensureGL().then(() => {
-        if (token !== this._token) return;
-        return this._loadTextures(scene);
-      }).then(() => {
-        if (token !== this._token) return;
-        this._dom.classList.remove('is-loading');
-        this._renderHots(scene.hot || []);
-        this._startLoop();
-      }).catch(err => {
-        if (token !== this._token) return;
-        console.warn('[pano] load fail', err);
-        const ld = this._dom && this._dom.querySelector('#pano-loading');
-        if (ld) ld.textContent = '贴图加载失败，可切换到 720 版查看';
-        this._dom.classList.remove('is-loading');
-        this._dom.classList.add('is-error');
-      });
-    },
-
-    /* ---------- WebGL ---------- */
-
-    _ensureGL() {
-      if (this._gl) return Promise.resolve(this._gl);
-      return new Promise((resolve, reject) => {
-        const cv = this._dom.querySelector('#pano-canvas');
-        const gl = cv.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: false });
-        if (!gl) return reject(new Error('no webgl'));
-
-        const sh = (type, src) => {
-          const s = gl.createShader(type);
-          gl.shaderSource(s, src);
-          gl.compileShader(s);
-          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-          return s;
-        };
-        const prog = gl.createProgram();
-        gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
-        gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
-        gl.linkProgram(prog);
-        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return reject(new Error(gl.getProgramInfoLog(prog)));
-        gl.useProgram(prog);
-
-        const buf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-        gl.bufferData(gl.ARRAY_BUFFER, CUBE, gl.STATIC_DRAW);
-        const loc = gl.getAttribLocation(prog, 'aPos');
-        gl.enableVertexAttribArray(loc);
-        gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0);
-
-        this._gl = gl;
-        this._prog = prog;
-        this._uniforms = {
-          uProj: gl.getUniformLocation(prog, 'uProj'),
-          uRot: gl.getUniformLocation(prog, 'uRot'),
-          uCube: gl.getUniformLocation(prog, 'uCube'),
-        };
-        this._buf = buf;
-        resolve(gl);
-      });
-    },
-
-    _loadTextures(scene) {
-      const gl = this._gl;
-      const load = src => new Promise((res, rej) => {
-        const im = new Image();
-        im.onload = () => res(im);
-        im.onerror = () => rej(new Error(src));
-        im.src = src;
-      });
-      const urls = GL_ORDER.map(f => `${IMG_BASE}${scene.dir}/${f}.webp?v=${IMG_VER}`);
-      return Promise.all(urls.map(load)).then(imgs => {
-        if (this._tex) gl.deleteTexture(this._tex);
-        const tex = gl.createTexture();
-        gl.bindTexture(gl.TEXTURE_CUBE_MAP, tex);
-        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-        imgs.forEach((im, i) => {
-          gl.texImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
-        });
-        gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-        gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
-        this._tex = tex;
-      });
-    },
-
-    _startLoop() {
-      if (this._raf) return;
-      const step = () => {
-        this._raf = requestAnimationFrame(step);
-        this._tick();
-        if (this._dirty) {
-          this._draw();
-          this._dirty = false;
-        }
-      };
-      this._dirty = true;
-      this._raf = requestAnimationFrame(step);
-    },
-
-    _tick() {
-      // 惯性 + 惯性衰减
-      if (!this._drag && (Math.abs(this._vel.x) > 1e-5 || Math.abs(this._vel.y) > 1e-5)) {
-        this._yaw += this._vel.x;
-        this._pitch += this._vel.y;
-        this._vel.x *= 0.92;
-        this._vel.y *= 0.92;
-        this._clampPitch();
-        this._dirty = true;
-      }
-      if (this._dirty) this._placeHots();
-    },
-
-    _clampPitch() {
-      const lim = 88 * D2R;
-      if (this._pitch > lim) this._pitch = lim;
-      if (this._pitch < -lim) this._pitch = -lim;
-      // yaw 归一到 -PI..PI
-      while (this._yaw > Math.PI) this._yaw -= Math.PI * 2;
-      while (this._yaw < -Math.PI) this._yaw += Math.PI * 2;
-    },
-
-    _draw() {
-      const gl = this._gl;
-      if (!gl || !this._tex) return;
-      const cv = this._dom.querySelector('#pano-canvas');
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = cv.clientWidth, h = cv.clientHeight;
-      if (!w || !h) return;
-      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
-        cv.width = Math.round(w * dpr);
-        cv.height = Math.round(h * dpr);
-      }
-      gl.viewport(0, 0, cv.width, cv.height);
-      gl.clearColor(0.06, 0.05, 0.04, 1);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.useProgram(this._prog);
-      gl.uniformMatrix4fv(this._uniforms.uProj, false, perspective(this._fov, w / h, 0.05, 10));
-      gl.uniformMatrix3fv(this._uniforms.uRot, false, rotMat(this._yaw, this._pitch));
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_CUBE_MAP, this._tex);
-      gl.uniform1i(this._uniforms.uCube, 0);
-      gl.drawArrays(gl.TRIANGLES, 0, 36);
-    },
-
-    /* ---------- 热点 ---------- */
-
-    _renderHots(hots) {
-      const box = this._dom.querySelector('#pano-hots');
+      clearTimeout(this._loadTimer);
+      const iframe = document.createElement('iframe');
+      iframe.src = url;
+      iframe.allow = 'autoplay; fullscreen; xr-spatial-tracking';
+      iframe.setAttribute('allowfullscreen', 'true');
+      iframe.setAttribute('frameborder', '0');
+      iframe.onload = () => { if (this._dom) this._dom.classList.remove('is-loading'); };
       box.innerHTML = '';
-      this._hovers = [];
-      if (!hots.length) return;
-      hots.forEach(hot => {
-        const [ath, atv, to, kind, title] = hot;
-        const el = document.createElement('button');
-        el.className = 'pano-hot pano-hot-' + (kind || 'qianjin');
-        el.innerHTML = `<i class="ph-ico">${ICON[kind] || ICON.qianjin}</i><span class="ph-t">${Utils.esc(title || '')}</span>`;
-        el.onclick = ev => {
-          ev.stopPropagation();
-          const s = MAP.houses[this._houseId].scenes.find(x => x.id === to);
-          if (s) this._goScene(s, 1);
-        };
-        box.appendChild(el);
-        this._hovers.push({ el, ath, atv });
-      });
-      this._placeHots();
-    },
-
-    _placeHots() {
-      if (!this._hovers.length || this._mode !== 'local') return;
-      const stage = this._dom.querySelector('#pano-stage');
-      const W = stage.clientWidth, H = stage.clientHeight;
-      const aspect = W / H;
-      const focal = 1 / Math.tan((this._fov * D2R) / 2);
-      const cy = Math.cos(this._yaw), sy = Math.sin(this._yaw);
-      const cp = Math.cos(this._pitch), sp = Math.sin(this._pitch);
-      const fx = sy * cp, fy = sp, fz = -cy * cp;
-      const rx = cy, rz = sy;
-      const ux = -sy * sp, uy = cp, uz = cy * sp;
-      this._hovers.forEach(({ el, ath, atv }) => {
-        const a = ath * D2R, b = atv * D2R;
-        const x = Math.sin(a) * Math.cos(b), y = Math.sin(b), z = -Math.cos(a) * Math.cos(b);
-        const cxx = rx * x + 0 * y + rz * z;
-        const cyy = ux * x + uy * y + uz * z;
-        const czz = -(fx * x + fy * y + fz * z);
-        if (czz >= -0.02) {
-          el.style.display = 'none';
-          return;
-        }
-        const ndcX = ((cxx / -czz) * focal) / aspect;
-        const ndcY = (cyy / -czz) * focal;
-        const sx = (ndcX * 0.5 + 0.5) * W;
-        const syy = (1 - (ndcY * 0.5 + 0.5)) * H;
-        const off = Math.abs(ndcX) > 2.6 || Math.abs(ndcY) > 2.6;
-        if (off) {
-          el.style.display = 'none';
-          return;
-        }
-        el.style.display = '';
-        el.style.transform = `translate(-50%,-50%) translate(${sx.toFixed(1)}px, ${syy.toFixed(1)}px)`;
-        const scale = Math.max(0.55, Math.min(1, 0.85 / Math.max(Math.abs(ndcX), Math.abs(ndcY), 0.35)));
-        el.style.opacity = String(Math.min(1, Math.max(0.35, scale)));
-      });
-    },
-
-    /* ---------- 交互 ---------- */
-
-    _bindInputs() {
-      const stage = this._dom.querySelector('#pano-stage');
-      const cv = this._dom.querySelector('#pano-canvas');
-      let last = null;
-      let pinch = 0;
-      // 每次打开重新建一个 AbortController，关闭时统一解绑，避免监听器累积
-      this._ac = new AbortController();
-      const sig = { signal: this._ac.signal };
-
-      const onDown = e => {
-        if (this._mode === 'embed') return;
-        if (e.target.closest('.pano-hot')) return;
-        cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
-        last = { x: e.clientX, y: e.clientY, t: performance.now() };
-        this._drag = last;
-        this._vel = { x: 0, y: 0 };
-        this._dom.classList.add('is-drag');
-      };
-      const onMove = e => {
-        if (!last || this._mode === 'embed') return;
-        const dx = e.clientX - last.x;
-        const dy = e.clientY - last.y;
-        const k = (this._fov / 90) * 0.0032;
-        this._yaw -= dx * k;
-        this._pitch += dy * k;
-        this._clampPitch();
-        const now = performance.now();
-        const dt = Math.max(16, now - last.t);
-        this._vel = { x: (-dx * k) * (16 / dt), y: (dy * k) * (16 / dt) };
-        last = { x: e.clientX, y: e.clientY, t: now };
-        this._dirty = true;
-      };
-      const onUp = () => {
-        last = null;
-        this._drag = null;
-        this._dom && this._dom.classList.remove('is-drag');
-      };
-
-      cv.addEventListener('pointerdown', onDown, sig);
-      window.addEventListener('pointermove', onMove, sig);
-      window.addEventListener('pointerup', onUp, sig);
-      window.addEventListener('pointercancel', onUp, sig);
-
-      stage.addEventListener('wheel', e => {
-        if (this._mode === 'embed') return;
-        e.preventDefault();
-        this._setFov(this._fov + (e.deltaY > 0 ? 4 : -4));
-      }, { passive: false, signal: this._ac.signal });
-
-      // 双指缩放
-      const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-      stage.addEventListener('touchstart', e => {
-        if (this._mode === 'embed') return;
-        if (e.touches.length === 2) { pinch = dist(e.touches); last = null; this._drag = null; }
-      }, { passive: true, signal: this._ac.signal });
-      stage.addEventListener('touchmove', e => {
-        if (this._mode === 'embed' || e.touches.length !== 2 || !pinch) return;
-        const d = dist(e.touches);
-        this._setFov(this._fov * (pinch / Math.max(1, d)));
-        pinch = d;
-      }, { passive: true, signal: this._ac.signal });
-      stage.addEventListener('touchend', () => { pinch = 0; }, { passive: true, signal: this._ac.signal });
-
-      const keyHandler = e => { if (e.key === 'Escape') this.requestClose(); };
-      document.addEventListener('keydown', keyHandler, sig);
-
-      window.addEventListener('resize', () => { this._dirty = true; }, sig);
-    },
-
-    _setFov(v) {
-      this._fov = Math.max(45, Math.min(115, v));
-      this._dirty = true;
+      box.appendChild(iframe);
+      // 兜底：720 偶发不触发 onload
+      this._loadTimer = setTimeout(() => {
+        if (this._dom) this._dom.classList.remove('is-loading');
+      }, 14000);
     },
   };
 
@@ -12442,17 +12166,7 @@ async function syncAssets(token) {
       });
     }
   } catch (_) {}
-  // 全景贴图：不在 asset-manifest 里（数量多、按 SHA 自动跳过未变的），按 PANO_MAP 现算
-  try {
-    if (typeof PANO_MAP !== 'undefined' && PANO_MAP.houses) {
-      Object.keys(PANO_MAP.houses).forEach(hid => {
-        const h = PANO_MAP.houses[hid];
-        (h.scenes || []).forEach(s => {
-          ['f', 'b', 'l', 'r', 'u', 'd'].forEach(f => extra.add('images/pano/' + s.dir + '/' + f + '.webp'));
-        });
-      });
-    }
-  } catch (_) {}
+  // 全景已改为 720 云内嵌（iframe），不再有本地贴图需要同步
   const list = base.concat(Array.from(extra).filter(p => base.indexOf(p) === -1));
   if (!list.length) {
     Utils.toast('资源同步跳过：未找到静态资源清单', 'info', 6000);
